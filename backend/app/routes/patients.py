@@ -143,9 +143,15 @@ def list_patients(_: CurrentUser, db: Db) -> list[PatientRow]:
                 status=row["status"],
             )
         )
-    events: dict[int, list[tuple[int, str, str]]] = defaultdict(list)
-    for row in db.execute("SELECT patient_id, id, type, occurred_at FROM events ORDER BY occurred_at, id"):
-        events[row["patient_id"]].append((row["id"], row["type"], row["occurred_at"]))
+    # Gom sẵn mỗi bệnh nhân thành một dòng. Đọc từng sự kiện (hơn 12.000 dòng) buộc các luồng phải nhường
+    # nhau liên tục, khiến vài người mở dashboard cùng lúc có thể phải chờ gần 5 giây.
+    events = {
+        row["patient_id"]: sorted(json.loads(row["events"]), key=lambda event: (event[2], event[0]))
+        for row in db.execute(
+            "SELECT patient_id, json_group_array(json_array(id, type, occurred_at)) AS events"
+            " FROM events GROUP BY patient_id"
+        )
+    }
 
     patients = db.execute(
         "SELECT p.id, p.code, t.area_id, t.id AS team_id, p.practice_id, a.hospital_id, a.service, a.admitted_at"
