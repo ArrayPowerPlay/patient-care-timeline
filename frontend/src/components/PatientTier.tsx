@@ -49,6 +49,19 @@ export default function PatientTier(props: Props) {
     return () => observer.disconnect()
   }, [])
 
+  const selectedIndex =
+    props.selectedEvent === null ? -1 : rows.findIndex(({ patient }) => patient.events.some(([id]) => id === props.selectedEvent))
+
+  useEffect(() => {
+    // Mở bảng chi tiết làm trang hẹp lại và đẩy các dòng xuống, nên cuộn để dòng đang xem luôn hiện đủ.
+    const body = bodyRef.current!
+    if (selectedIndex < 0) return
+    const top = selectedIndex * ROW_HEIGHT
+    body.scrollTop = Math.max(top + ROW_HEIGHT - body.clientHeight, Math.min(body.scrollTop, top))
+    const bottomEdge = body.getBoundingClientRect().top + top + ROW_HEIGHT - body.scrollTop
+    if (bottomEdge > window.innerHeight) window.scrollBy(0, bottomEdge - window.innerHeight)
+  }, [selectedIndex, scroll.height, plotWidth])
+
   const first = Math.max(0, Math.floor(scroll.top / ROW_HEIGHT) - EXTRA_ROWS)
   const last = Math.min(rows.length, Math.ceil((scroll.top + scroll.height) / ROW_HEIGHT) + EXTRA_ROWS)
   const groups = groupRows(rows, priority)

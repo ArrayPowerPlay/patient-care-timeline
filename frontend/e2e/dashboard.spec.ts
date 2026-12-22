@@ -150,21 +150,44 @@ test('màn hình chạm: chạm vào ngày nhiều sự kiện thì khung chọn
   await context.close()
 })
 
-for (const [name, width, height] of [['laptop', 1366, 768], ['máy tính bảng', 1024, 1366]] as const) {
-  test(`mở bảng chi tiết trên ${name} không che chấm đang xem`, async ({ page }) => {
+for (const [name, width, height] of [['lớn', 1600, 1000], ['laptop', 1366, 768], ['máy tính bảng', 1024, 1366]] as const) {
+  test(`mở bảng chi tiết trên màn hình ${name} vẫn thấy chấm đang xem, kể cả ở dòng cuối`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openDashboard(page, 'cham')
-    await page.getByRole('button', { name: 'Patient 103' }).click()
     const panel = page.getByRole('complementary', { name: 'Chi tiết sự kiện' })
-    await expect(panel.locator('.event-title')).toBeVisible()
-    /** Khoảng cách từ mép phải vòng khoanh tới mép trái bảng. */
-    const gap = async () => {
-      const ring = (await page.locator('.ring-selected').boundingBox())!
-      return (await panel.boundingBox())!.x - (ring.x + ring.width)
+    const ring = page.locator('.ring-selected')
+    const body = page.locator('.tier-bottom .table-body')
+    const area = (await body.boundingBox())!
+    // Dòng cuối cùng còn hiện trọn vẹn trong tầng dưới.
+    const index = Math.floor(area.height / 46) - 1
+    for (const [selector, row] of [['.tier-top', 0], ['.tier-bottom', index]] as const) {
+      const tier = page.locator(`${selector} .table-body`)
+      await tier.locator('.patient').nth(row).click()
+      await expect(panel.locator('.event-title')).toBeVisible()
+      /** Vòng khoanh nằm trọn trong bảng, trong màn hình và không bị bảng chi tiết che. */
+      const shown = async () => {
+        const [r, t, p] = [(await ring.boundingBox())!, (await tier.boundingBox())!, (await panel.boundingBox())!]
+        return r.y >= t.y && r.y + r.height <= Math.min(t.y + t.height, height) && r.x + r.width < p.x
+      }
+      await expect.poll(shown).toBe(true)
+      await page.keyboard.press('Escape')
+      await expect(panel).toHaveCount(0)
     }
-    await expect.poll(gap).toBeGreaterThan(0)
   })
 }
+
+test('bấm nhanh nút sự kiện trước không bị sót bước khi mạng chậm', async ({ page }) => {
+  await openDashboard(page, 'cham')
+  await page.route('**/api/events/*', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    await route.continue()
+  })
+  await page.getByRole('button', { name: 'Patient 103' }).click()
+  const back = page.getByRole('button', { name: 'Sự kiện trước' })
+  for (let i = 0; i < 4; i++) await back.click()
+  // Lùi 4 bước từ 18/07: 14/07, 07/07, 01/07, 30/06.
+  await expect(page.locator('.event-title p')).toContainText('30/06/2016')
+})
 
 test('quản trị viên tạo, khoá tài khoản; nhân viên không vào được trang quản trị', async ({ page, browser }) => {
   await openDashboard(page, 'quan-tri')

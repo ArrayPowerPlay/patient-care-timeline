@@ -25,6 +25,7 @@ from app.seed.conditions import (
 PATIENT_COUNT = 200
 SERVICE = "Nhập viện - BV đa khoa"
 TODAY = DATA_NOW.date()
+NEXT_VISIT_LIMIT = 30  # số ngày tối đa để coi lần khám sau là đúng lịch hẹn
 
 # Các mã bệnh nhân có trong hình của sách, luôn được giữ lại trong danh sách.
 BOOK_NUMBERS = (19, 95, 64, 205, 103, 193, 191, 180, 181, 139, 63, 25, 82, 152, 228, 245, 27, 48, 24, 190)
@@ -162,7 +163,7 @@ HARD_CASES = {
     181: "same_day_stay",
     190: "same_day_return",
     228: "many_admissions",
-    245: "busy_days",
+    245: "six_admissions",
     95: "busy_days",
 }
 
@@ -173,14 +174,16 @@ HARD_CASES = {
 def random_stays(rng: random.Random, case: str | None) -> list[Stay]:
     """Dựng các đợt nằm viện từ hiện tại lùi về quá khứ nên không bao giờ chồng nhau."""
     los = 1 if rng.random() < 0.09 else min(80, 2 + int(rng.expovariate(1 / 17)))
-    if case in ("same_day_stay", "same_day_return", "many_admissions"):
+    if case in ("same_day_stay", "same_day_return", "many_admissions", "six_admissions"):
         los = min(los, 28)
     current = Stay(at(TODAY - timedelta(days=los), rng.randint(0, 23), rng.choice((5, 15, 25, 35, 50))))
     if case == "same_day_return":
         current.start = at(current.start.date(), rng.randint(18, 22), 15)
     stays = [current]
 
-    if case == "many_admissions":
+    if case == "six_admissions":
+        previous = 5
+    elif case == "many_admissions":
         previous = rng.choice((4, 5))
     else:
         previous = rng.choices((0, 1, 2, 3, 4), (26, 34, 22, 12, 6))[0]
@@ -189,7 +192,7 @@ def random_stays(rng: random.Random, case: str | None) -> list[Stay]:
 
     next_start = current.start
     for index in range(previous):
-        if case == "many_admissions":
+        if case in ("many_admissions", "six_admissions"):
             gap, length = rng.randint(5, 16), rng.randint(2, 8)
         else:
             gap, length = rng.randint(4, 110), min(45, 1 + int(rng.expovariate(1 / 8)))
@@ -416,6 +419,7 @@ def insert_patient(conn: sqlite3.Connection, rng: random.Random, number: int) ->
             details = discharge_details(rng, episode, allergies, stay.end)
             rows.append((stay.end, "discharge", admission_id, staff(rng, "BS."), details))
 
+    physical_days = sorted({moment.date() for kind, moment in plan.care if kind == "physical"})
     for kind, moment in plan.care:
         # Đợt thiếu ngày ra không biết kéo dài tới đâu, nên không gán lần chăm sóc nào cho đợt đó.
         inside = next(
@@ -423,15 +427,13 @@ def insert_patient(conn: sqlite3.Connection, rng: random.Random, number: int) ->
             None,
         )
         title = "BS. Tâm thần" if kind == "mental" else "ĐD."
-        rows.append(
-            (
-                moment,
-                kind,
-                inside,
-                staff(rng, title),
-                care_details(rng, condition, kind, moment, inside is not None),
-            )
-        )
+        who = staff(rng, title)
+        details = care_details(rng, condition, kind, moment, inside is not None)
+        # Lịch hẹn khớp với lần thăm khám kế tiếp; cách quá lâu thì coi như lỡ hẹn, giữ ngày đã bốc.
+        following = next((day for day in physical_days if day > moment.date()), None)
+        if kind == "physical" and following and (following - moment.date()).days <= NEXT_VISIT_LIMIT:
+            details["next_visit"] = following.isoformat()
+        rows.append((moment, kind, inside, who, details))
 
     rows.sort(key=lambda r: (r[0], r[1]))
     conn.executemany(

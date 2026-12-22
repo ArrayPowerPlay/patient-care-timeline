@@ -4,15 +4,18 @@ import json
 import sqlite3
 from collections import defaultdict
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Path, status
 from pydantic import BaseModel
 
 from app.config import DATA_NOW
 from app.security import CurrentUser, Db
 
 router = APIRouter(prefix="/api", tags=["patients"])
+
+# Số nguyên lớn nhất SQLite lưu được.
+MAX_ID = 2**63 - 1
 
 EventType = Literal["admission", "discharge", "physical", "mental"]
 
@@ -203,7 +206,7 @@ def load_stay_info(db: sqlite3.Connection, event: sqlite3.Row) -> StayInfo | Non
 
 
 @router.get("/events/{event_id}")
-def read_event(event_id: int, _: CurrentUser, db: Db) -> EventDetail:
+def read_event(event_id: Annotated[int, Path(ge=1, le=MAX_ID)], _: CurrentUser, db: Db) -> EventDetail:
     """Chi tiết một sự kiện, kèm id sự kiện ngay trước và ngay sau của cùng bệnh nhân."""
     event = db.execute("SELECT * FROM events WHERE id = ?", (event_id,)).fetchone()
     if event is None:

@@ -155,3 +155,11 @@ def test_admin_cannot_lock_self_out(login):
     assert admin.patch(url, json={"is_active": False}).status_code == 400
     assert admin.patch(url, json={"role": "clinician"}).status_code == 400
     assert admin.delete(url).status_code == 400
+
+
+def test_malformed_urls_are_client_errors(login):
+    """Đường dẫn hay mã sự kiện bất thường không làm máy chủ báo lỗi 500."""
+    session = login("lan")
+    assert session.get(f"/api/events/{10**30}").status_code == 422
+    for path in ("/a%00b", "/" + "a" * 400):
+        assert session.get(path).status_code in (200, 404)

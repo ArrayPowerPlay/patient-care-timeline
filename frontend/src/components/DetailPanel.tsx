@@ -5,12 +5,15 @@ import EventContent from './EventContent'
 
 interface Props {
   eventId: number
+  /** Sự kiện ngay trước và ngay sau của cùng bệnh nhân; null khi đã ở đầu hoặc cuối lịch sử. */
+  previousId: number | null
+  nextId: number | null
   onSelect: (id: number) => void
   onClose: () => void
 }
 
 /** Hiện sự kiện đang chọn; đóng bằng Esc, chuyển sự kiện trước/sau của cùng bệnh nhân. */
-export default function DetailPanel({ eventId, onSelect, onClose }: Props) {
+export default function DetailPanel({ eventId, previousId, nextId, onSelect, onClose }: Props) {
   const { event, error } = useEvent(eventId)
   const bodyRef = useRef<HTMLDivElement>(null)
 
@@ -42,10 +45,10 @@ export default function DetailPanel({ eventId, onSelect, onClose }: Props) {
         {event && <EventContent event={event} />}
       </div>
       <div className="panel-nav">
-        <button type="button" disabled={!event?.previous_id} onClick={() => onSelect(event!.previous_id!)}>
+        <button type="button" disabled={previousId === null} onClick={() => onSelect(previousId!)}>
           ← Sự kiện trước
         </button>
-        <button type="button" disabled={!event?.next_id} onClick={() => onSelect(event!.next_id!)}>
+        <button type="button" disabled={nextId === null} onClick={() => onSelect(nextId!)}>
           Sự kiện sau →
         </button>
       </div>

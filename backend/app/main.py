@@ -38,7 +38,11 @@ def frontend(path: str) -> FileResponse:
     index = FRONTEND_DIST / "index.html"
     if path.startswith("api/") or not index.is_file():
         raise HTTPException(404, "Không tìm thấy.")
-    file = (FRONTEND_DIST / path).resolve()
-    if file.is_file() and file.is_relative_to(FRONTEND_DIST.resolve()):
+    try:
+        file = (FRONTEND_DIST / path).resolve()
+        found = file.is_file() and file.is_relative_to(FRONTEND_DIST.resolve())
+    except (OSError, ValueError) as error:  # đường dẫn quá dài hoặc chứa ký tự không hợp lệ
+        raise HTTPException(404, "Không tìm thấy.") from error
+    if found:
         return FileResponse(file)
     return FileResponse(index, headers={"Cache-Control": "no-cache"})

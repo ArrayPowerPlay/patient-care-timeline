@@ -4,6 +4,7 @@ import json
 from collections import Counter
 from contextlib import closing
 from datetime import date
+from itertools import pairwise
 
 from app.config import DATA_NOW
 from app.db import connect, init_schema
@@ -104,7 +105,7 @@ def test_hard_cases_exist(db):
         "SELECT COUNT(*) AS n FROM admissions WHERE admitted_at >= ? GROUP BY patient_id ORDER BY n DESC",
         (WINDOW_START,),
     ).fetchone()["n"]
-    assert most in (5, 6)
+    assert most == 6, "nhập viện 6 lần trong 5 tháng"
     assert db.execute(
         "SELECT 1 FROM events GROUP BY patient_id, date(occurred_at) HAVING COUNT(*) >= 3"
     ).fetchone(), "từ 3 sự kiện một ngày"
@@ -169,3 +170,13 @@ def test_medical_content_matches_condition(db):
                     m for m in details["medicines"] if m.startswith(ALLERGY_AVOID[allergy] or ("\0",))
                 ]
     assert seen == set(conditions)
+
+
+def test_next_visit_matches_history(db):
+    """Patient 64 được chăm sóc hằng ngày thì lịch hẹn cũng phải là ngày kế tiếp."""
+    rows = db.execute(
+        "SELECT occurred_at, details FROM events WHERE patient_id = 64 AND type = 'physical'"
+        " AND occurred_at >= '2016-05-05' ORDER BY occurred_at"
+    ).fetchall()
+    for current, following in pairwise(rows):
+        assert json.loads(current["details"])["next_visit"] == following["occurred_at"][:10]

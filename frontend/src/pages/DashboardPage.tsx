@@ -86,6 +86,10 @@ function Dashboard({ meta, patients, settings }: Data) {
   )
   const allRows = useMemo(() => [...top, ...bottom], [top, bottom])
 
+  // Lấy sự kiện trước/sau từ danh sách đã tải, nên bấm nhanh liên tục cũng không bị sót bước nào.
+  const history = patients.find((p) => p.events.some(([id]) => id === selected))?.events ?? []
+  const position = history.findIndex(([id]) => id === selected)
+
   const compact = width < 1150
   const callout = compact ? 76 : 108
   // Quá hẹp (mở bảng chi tiết trên máy tính bảng) thì ẩn cột dịch vụ để chừa chỗ cho dòng thời gian.
@@ -241,7 +245,15 @@ function Dashboard({ meta, patients, settings }: Data) {
           <span>Dữ liệu giả lập, tính đến {formatDate(today)}.</span>
         </footer>
       </div>
-      {selected !== null && <DetailPanel eventId={selected} onSelect={setSelected} onClose={closePanel} />}
+      {selected !== null && (
+        <DetailPanel
+          eventId={selected}
+          previousId={history[position - 1]?.[0] ?? null}
+          nextId={history[position + 1]?.[0] ?? null}
+          onSelect={setSelected}
+          onClose={closePanel}
+        />
+      )}
       {popup && <DayPopup target={popup} onOpen={open} onEnter={cancelClose} onLeave={() => handleHover(null)} />}
     </div>
   )
