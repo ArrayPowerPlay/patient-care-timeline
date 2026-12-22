@@ -150,6 +150,22 @@ test('màn hình chạm: chạm vào ngày nhiều sự kiện thì khung chọn
   await context.close()
 })
 
+for (const [name, width, height] of [['laptop', 1366, 768], ['máy tính bảng', 1024, 1366]] as const) {
+  test(`mở bảng chi tiết trên ${name} không che chấm đang xem`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await openDashboard(page, 'cham')
+    await page.getByRole('button', { name: 'Patient 103' }).click()
+    const panel = page.getByRole('complementary', { name: 'Chi tiết sự kiện' })
+    await expect(panel.locator('.event-title')).toBeVisible()
+    /** Khoảng cách từ mép phải vòng khoanh tới mép trái bảng. */
+    const gap = async () => {
+      const ring = (await page.locator('.ring-selected').boundingBox())!
+      return (await panel.boundingBox())!.x - (ring.x + ring.width)
+    }
+    await expect.poll(gap).toBeGreaterThan(0)
+  })
+}
+
 test('quản trị viên tạo, khoá tài khoản; nhân viên không vào được trang quản trị', async ({ page, browser }) => {
   await openDashboard(page, 'quan-tri')
   await page.getByRole('link', { name: 'Quản trị' }).click()

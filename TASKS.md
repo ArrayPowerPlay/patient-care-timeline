@@ -3,9 +3,9 @@
 Trạng thái: **đã làm xong**. Chi tiết hành vi nằm trong `CLAUDE.md`, cách chạy nằm trong `README.md`.
 
 ## 0. Xác nhận trước khi code
-Đã làm theo hai lựa chọn đầu nhưng người dùng chưa xác nhận riêng:
-- [ ] Bộ lọc lần đầu đăng nhập là "Tất cả" (để thấy đủ mọi bệnh nhân), không đặt sẵn theo đội.
-- [ ] Số lần chăm sóc từng giai đoạn tính theo khung 5/12 tháng, không đổi khi kéo khung phóng to.
+Người dùng đã xác nhận cả ba điểm:
+- [x] Bộ lọc lần đầu đăng nhập là "Tất cả" (để thấy đủ mọi bệnh nhân), không đặt sẵn theo đội.
+- [x] Số lần chăm sóc từng giai đoạn tính theo khung 5/12 tháng, không đổi khi kéo khung phóng to.
 - [x] Người dùng đã yêu cầu có màn hình quản trị: làm ở `/quan-tri`, vẫn giữ lệnh tạo tài khoản.
 
 ## 1. Khung dự án

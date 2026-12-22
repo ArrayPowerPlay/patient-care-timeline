@@ -142,7 +142,7 @@ a {
 .filters {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: 8px 14px;
 }
 
@@ -185,13 +185,12 @@ a {
   align-items: center;
   gap: 5px;
   height: 28px;
-  margin-top: 18px;
   white-space: nowrap;
 }
 
 .filter-actions {
   position: relative;
-  margin: 18px 0 0 auto;
+  margin-left: auto;
   text-align: right;
 }
 
@@ -375,7 +374,9 @@ a {
 .table-head .legend {
   display: flex;
   flex: 1;
+  flex-wrap: wrap;
   gap: 4px 22px;
+  min-width: 0;
   white-space: nowrap;
 }
 
@@ -588,16 +589,6 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   .panel {
     animation: none;
-  }
-}
-
-/* Màn hình hẹp: bảng đè lên thay vì ép nhỏ dòng thời gian. */
-@media (width < 1400px) {
-  .panel {
-    position: fixed;
-    right: 0;
-    z-index: 10;
-    box-shadow: -4px 0 14px rgb(0 0 0 / 15%);
   }
 }
 

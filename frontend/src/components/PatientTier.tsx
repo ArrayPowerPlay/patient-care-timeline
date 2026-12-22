@@ -15,6 +15,7 @@ export interface Columns {
   admissions: number
   los: number
   name: number
+  /** 0 nghĩa là ẩn cột. */
   service: number
 }
 
@@ -70,7 +71,7 @@ export default function PatientTier(props: Props) {
               <abbr title="Số ngày đã nằm viện trong đợt này">LOS</abbr>
             </span>
             <span style={{ width: columns.name }}>Bệnh nhân</span>
-            <span style={{ width: columns.service }}>Dịch vụ hiện tại</span>
+            {columns.service > 0 && <span style={{ width: columns.service }}>Dịch vụ hiện tại</span>}
             <span className="legend">
               {LEGEND.map((type) => (
                 <span key={type}>
@@ -124,9 +125,11 @@ export default function PatientTier(props: Props) {
                       {patient.code}
                     </button>
                   </span>
-                  <span className="cell line" style={{ width: columns.service }}>
-                    {patient.service}
-                  </span>
+                  {columns.service > 0 && (
+                    <span className="cell line" style={{ width: columns.service }}>
+                      {patient.service}
+                    </span>
+                  )}
                   <span className="line">
                     <TimelineRow
                       patient={patient}
