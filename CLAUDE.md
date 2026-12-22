@@ -65,14 +65,14 @@ Trượt ra từ bên phải, đồng bộ màu và ký hiệu với dashboard. 
 | ■ Tâm thần | Tại nhà/nội trú, tâm trạng, nhận thức, mức nguy cơ, kế hoạch |
 
 ### Tài khoản
-- Quản trị viên tạo sẵn, không có tự đăng ký. Mọi tài khoản xem được tất cả bệnh nhân.
+- Quản trị viên tạo sẵn ở màn hình `/quan-tri` (hoặc bằng lệnh), không có tự đăng ký. Mọi tài khoản xem được tất cả bệnh nhân.
 - Lưu theo tài khoản: bộ lọc, cột ưu tiên, khung 5/12 tháng.
 - Mật khẩu được băm, phiên tự hết hạn, API bệnh nhân bắt buộc đăng nhập.
 
 ## Dữ liệu giả lập
 - 200 bệnh nhân, sinh từ seed cố định, có ít nhất 12 tháng lịch sử, tất cả đang nằm viện.
 - Ngày hiện tại của dữ liệu cố định là **19/07/2016** (suy từ hình gốc: nhập 18/07 thì LOS = 1). Không dùng ngày của máy.
-- Khi chọn tất cả khu vực: mốc 30 ngày có 138 người (14 + 124), 60 ngày có 172, 90 ngày có 200.
+- Số người ở hai tầng lấy theo dữ liệu tự sinh, không cần khớp 14 / 124 của sách. Mốc ICT 30 < 60 < 90 ngày, và ở mốc 90 ngày phải thấy đủ 200 người.
 - Triệu chứng, chẩn đoán, sinh hiệu, thuốc phải khớp với bệnh: tim mạch, hô hấp, tiểu đường, thận, đột quỵ, gãy xương, nhiễm trùng, sa sút trí tuệ, trầm cảm…
 - Ca khó phải có: nhiều sự kiện một ngày, nhập và xuất cùng ngày, xuất rồi tái nhập cùng ngày, nhập viện 5-6 lần, chăm sóc hằng ngày.
 - Ba ca dựng theo slide (ngày ước lượng từ slide 17 và 19, năm 2016):

@@ -1,0 +1,158 @@
+# Patient care timeline
+
+Dashboard giúp bác sĩ và nhân viên y tế xem lịch sử chăm sóc, nhập viện, xuất viện của từng bệnh nhân đang nằm viện.
+Đây là bản cải tiến của dashboard ở Chapter 14, *The Big Book of Dashboards* (Wexler, Shaffer, Cotgreave).
+
+> **Toàn bộ dữ liệu là giả lập.** Không có bệnh nhân thật, và nội dung y khoa không dùng để điều trị.
+
+![Dashboard](docs/dashboard.png)
+
+## Có gì
+
+- Mỗi bệnh nhân một dòng, mỗi sự kiện một chấm: ▲ nhập viện, ▼ xuất viện, ● chăm sóc thể chất, ■ chăm sóc tâm thần.
+- Hai tầng với ô số lớn: người mới nhập viện, và người nhập trước đó còn đang nằm.
+- Ngoặc ghi số ngày nằm viện, số lần chăm sóc ở từng giai đoạn, số `0` đỏ khi về nhà mà không được chăm sóc.
+- Khung 5 hoặc 12 tháng, kéo khung đỏ ở dải tổng quan để phóng to.
+- Bộ lọc, cột ưu tiên và khung thời gian lưu riêng theo tài khoản.
+- Bấm một chấm để mở bảng chi tiết; có trang riêng để in.
+- Màn hình quản trị tài khoản.
+
+![Bảng chi tiết](docs/chi-tiet.png)
+
+## Cài và chạy
+
+Cần [uv](https://docs.astral.sh/uv/) và Node.js 22 trở lên.
+
+```bash
+# 1. Backend: cài thư viện, sinh dữ liệu, tạo quản trị viên (mật khẩu ngẫu nhiên được in ra một lần)
+cd backend
+uv sync
+uv run python -m app.cli seed
+uv run python -m app.cli create-user admin --name "Quản trị viên" --role admin
+
+# 2. Build giao diện
+cd ../frontend
+npm install
+npm run build
+
+# 3. Chạy, rồi mở http://localhost:8000
+cd ../backend
+uv run uvicorn app.main:app --port 8000
+```
+
+Khi sửa giao diện, chạy thêm `npm run dev` trong `frontend/` và mở http://localhost:5173 để thấy thay đổi ngay.
+
+### Tài khoản
+
+Không có tự đăng ký. Quản trị viên đăng nhập rồi bấm **Quản trị** ở góc phải để tạo, khoá, đổi vai trò, đặt lại mật khẩu hoặc xoá tài khoản. Cũng có thể dùng lệnh trong `backend/`:
+
+```bash
+uv run python -m app.cli create-user bacsi --name "BS. Demo"   # tạo tài khoản thường
+uv run python -m app.cli reset-password admin                  # quên mật khẩu quản trị
+```
+
+### Biến môi trường (không bắt buộc)
+
+| Biến | Ý nghĩa | Mặc định |
+|---|---|---|
+| `PCT_DB_PATH` | Nơi đặt file SQLite | `backend/data/app.db` |
+| `PCT_SESSION_HOURS` | Số giờ trước khi phiên hết hạn | `12` |
+| `PCT_COOKIE_SECURE` | Đặt `1` khi chạy sau HTTPS | `0` |
+
+## Dữ liệu lưu ở đâu
+
+Tất cả nằm trong một file SQLite: `backend/data/app.db`. File này không đưa lên GitHub, mỗi máy tự sinh lại bằng lệnh `seed`. Cấu trúc bảng ở [`backend/app/schema.sql`](backend/app/schema.sql).
+
+```mermaid
+erDiagram
+    areas ||--o{ teams : "có"
+    areas ||--o{ hospitals : "có"
+    teams ||--o{ practices : "phụ trách"
+    practices ||--o{ patients : "đăng ký tại"
+    patients ||--|{ admissions : "nằm viện"
+    hospitals ||--o{ admissions : "tiếp nhận"
+    patients ||--|{ events : "có"
+    admissions |o--o{ events : "xảy ra trong"
+    users ||--o{ sessions : "đăng nhập"
+    users ||--o| user_settings : "lưu"
+
+    patients {
+        int id PK "số trong mã Patient 64"
+        text code
+        int practice_id FK
+        int age
+        text sex
+        text condition "nhóm bệnh chính"
+        json comorbidities "bệnh nền"
+        json allergies "dị ứng"
+    }
+    admissions {
+        int id PK
+        int patient_id FK
+        int hospital_id FK
+        text ward
+        text service
+        datetime admitted_at
+        datetime discharged_at "rỗng nếu đang nằm hoặc thiếu"
+        text status "current, closed, missing_discharge"
+    }
+    events {
+        int id PK
+        int patient_id FK
+        int admission_id FK "rỗng nếu chăm sóc ngoài viện"
+        text type "admission, discharge, physical, mental"
+        datetime occurred_at
+        text staff
+        json details "nội dung riêng từng loại"
+    }
+    users {
+        int id PK
+        text username
+        text display_name
+        text password_hash "Argon2id"
+        text role "admin, clinician"
+        bool is_active
+    }
+    sessions {
+        text token_hash PK
+        int user_id FK
+        datetime expires_at
+    }
+    user_settings {
+        int user_id PK, FK
+        json filters
+        text priority
+        int window_months
+    }
+```
+
+- Mỗi đợt nằm viện (`admissions`) sinh ra một sự kiện ▲ và, nếu có ngày ra, một sự kiện ▼.
+- LOS, số lần nhập viện, số ngày từ lần ra viện trước, chăm sóc nối tiếp **không lưu** trong bảng mà được tính từ các mốc thời gian, nên không bao giờ lệch nhau.
+- "Hôm nay" của dữ liệu cố định là 19/07/2016.
+- Lệnh `seed` dùng seed cố định nên luôn ra cùng một bộ 200 bệnh nhân, và không đụng tới tài khoản.
+
+Xem nhanh bằng dòng lệnh (trong `backend/`):
+
+```bash
+uv run python -c "import sqlite3; [print(r) for r in sqlite3.connect('data/app.db').execute('SELECT code, age, sex, condition FROM patients LIMIT 10')]"
+```
+
+## Kiểm thử
+
+```bash
+cd backend && uv run pytest                 # dữ liệu, đăng nhập, API, quản trị
+cd frontend && npm test                     # phép tính của dòng thời gian, sắp xếp, lọc
+cd frontend && npx playwright install chromium && npm run build && npm run test:e2e   # thao tác như người dùng thật
+```
+
+## Cấu trúc
+
+```
+backend/app/        API FastAPI, bảng SQLite (schema.sql), dòng lệnh (cli.py)
+backend/app/seed/   danh mục bệnh và bộ sinh bệnh nhân
+frontend/src/lib/   phép tính thuần: thời gian, lọc, giai đoạn, xếp nhãn
+frontend/src/components, pages   giao diện React, vẽ bằng SVG và D3
+frontend/e2e/       kiểm thử Playwright
+```
+
+Các quyết định thiết kế nằm trong [`CLAUDE.md`](CLAUDE.md), danh sách việc trong [`TASKS.md`](TASKS.md).
