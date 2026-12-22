@@ -44,11 +44,11 @@ function countWidth(stage: Stage): number {
 }
 
 /** Nội dung nhãn số lần chăm sóc: `5 ● / 3 ■`, hoặc `0` màu đỏ. */
-function CountLabel({ stage, x }: { stage: Stage; x: number }) {
+function CountLabel({ stage, x, scale }: { stage: Stage; x: number; scale: number }) {
   const star = stage.truncated ? '*' : ''
   const parts = (['physical', 'mental'] as const).filter((type) => stage[type] > 0)
   return (
-    <text className={parts.length ? 'count' : 'count count-zero'} x={x} y={COUNT_Y} textAnchor="middle">
+    <text className={parts.length ? 'count' : 'count count-zero'} transform={`translate(${x} ${COUNT_Y}) scale(${scale})`} textAnchor="middle">
       {parts.length === 0 && `0${star}`}
       {parts.map((type, index) => (
         <tspan key={type} dy={index > 0 ? -SYMBOL_DROP : 0}>
@@ -89,7 +89,9 @@ export default memo(function TimelineRow({ patient, windowStart, now, view, widt
       return { stage, center, width: countWidth(stage) }
     })
     .sort((a, b) => a.center - b.center)
-  const countCenters = spreadLabels(counts, 0, width)
+  // Khi mọi nhãn cộng lại vẫn dài hơn dòng thì thu nhỏ vừa đủ, để không con số nào bị cắt mất.
+  const countScale = Math.min(1, width / counts.reduce((sum, count) => sum + count.width, 1))
+  const countCenters = spreadLabels(counts.map((c) => ({ ...c, width: c.width * countScale })), 0, width)
 
   const stays = brackets
     .filter((b) => b.endDay >= from && b.startDay < to)
@@ -182,7 +184,7 @@ export default memo(function TimelineRow({ patient, windowStart, now, view, widt
       {selectedDay !== undefined && <circle className="ring ring-selected" cx={x(selectedDay)} cy={MARK_Y} r={9.5} />}
       {hoveredDay !== null && visible(hoveredDay) && <circle className="ring" cx={x(hoveredDay)} cy={MARK_Y} r={8.5} />}
       {counts.map(({ stage }, index) => (
-        <CountLabel key={`${stage.start}-${stage.kind}`} stage={stage} x={countCenters[index]} />
+        <CountLabel key={`${stage.start}-${stage.kind}`} stage={stage} x={countCenters[index]} scale={countScale} />
       ))}
     </svg>
   )

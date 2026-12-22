@@ -40,6 +40,7 @@ describe('thời gian', () => {
   })
   it('trục chia theo tháng, và theo ngày khi phóng to', () => {
     expect(axisTicks(FIVE, TODAY + DAY, TODAY, 900).map((t) => t.label)).toEqual(['T3/16', 'T4/16', 'T5/16', 'T6/16', 'T7/16'])
+    expect(axisTicks(TWELVE, TODAY + DAY, TODAY, 370).map((t) => t.label)).toEqual(['T9/15', 'T11/15', 'T1/16', 'T3/16', 'T5/16', 'T7/16'])
     expect(axisTicks(TODAY - 29 * DAY, TODAY + DAY, TODAY, 300).map((t) => t.label)).toEqual(['21/06', '28/06', '05/07', '12/07', '19/07'])
   })
 })

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { EventType, Priority, WindowMonths } from '../api'
 import { FREQUENT_ADMISSIONS, groupRows, type Row } from '../lib/patients'
 import { EVENT_STYLE } from '../lib/symbols'
-import { axisTicks } from '../lib/time'
+import { axisTicks, labelPosition } from '../lib/time'
 import EventSymbol from './EventSymbol'
 import { PLOT_PADDING, type View } from './Overview'
 import TimelineRow, { ROW_HEIGHT, type DayTarget } from './TimelineRow'
@@ -169,7 +169,7 @@ export default function PatientTier(props: Props) {
               return (
                 <g key={tick.time}>
                   <line x1={x} x2={x} y1={0} y2={5} />
-                  <text x={x} y={18} textAnchor="middle">
+                  <text x={labelPosition(x, plotWidth)} y={18} textAnchor="middle">
                     {tick.label}
                   </text>
                 </g>

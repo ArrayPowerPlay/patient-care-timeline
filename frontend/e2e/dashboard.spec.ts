@@ -189,6 +189,54 @@ test('bấm nhanh nút sự kiện trước không bị sót bước khi mạng 
   await expect(page.locator('.event-title p')).toContainText('30/06/2016')
 })
 
+/** Tìm nhãn bị cắt hoặc đè nhau ở trục và trong mọi dòng của hai tầng (tự cuộn từ đầu tới cuối). */
+async function layoutProblems(page: Page): Promise<string[]> {
+  return page.evaluate(async () => {
+    const problems = new Set<string>()
+    /** Kiểm tra một hàng nhãn nằm trong khung chứa và không đè nhau. */
+    const check = (name: string, frame: Element, texts: Element[]) => {
+      const area = frame.getBoundingClientRect()
+      const boxes = texts.map((t) => t.getBoundingClientRect()).sort((a, b) => a.left - b.left)
+      boxes.forEach((box, i) => {
+        if (box.left < area.left - 1 || box.right > area.right + 1) problems.add(`${name}: nhãn bị cắt`)
+        if (i > 0 && box.left < boxes[i - 1].right - 1) problems.add(`${name}: nhãn đè nhau`)
+      })
+    }
+    for (const svg of document.querySelectorAll('.overview, .axis')) check(svg.classList[0], svg, [...svg.querySelectorAll('text')])
+    for (const body of document.querySelectorAll('.table-body')) {
+      for (let top = 0; top <= body.scrollHeight; top += body.clientHeight) {
+        body.scrollTop = top
+        await new Promise((resolve) => setTimeout(resolve, 40))
+        for (const svg of body.querySelectorAll<SVGElement>('.timeline')) {
+          check(`${svg.dataset.patient} số lần`, svg, [...svg.querySelectorAll('.count')])
+          check(`${svg.dataset.patient} ngoặc`, svg, [...svg.querySelectorAll('.bracket text')])
+        }
+      }
+    }
+    return [...problems]
+  })
+}
+
+for (const [width, height] of [[1600, 1000], [1366, 768], [1024, 1366]] as const) {
+  test(`nhãn không bị cắt hay đè nhau ở ${width}x${height}, kể cả khi mở bảng, 12 tháng và phóng to`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await openDashboard(page, 'cham')
+    for (const panelOpen of [false, true]) {
+      if (panelOpen) {
+        await page.locator('.tier-top .patient').first().click()
+        await expect(page.locator('.event-title')).toBeVisible()
+      }
+      for (const months of ['5 tháng', '12 tháng']) {
+        await page.getByRole('button', { name: months, exact: true }).click()
+        expect(await layoutProblems(page), `${months}, bảng mở: ${panelOpen}`).toEqual([])
+        await zoomToEnd(page)
+        expect(await layoutProblems(page), `${months} phóng to, bảng mở: ${panelOpen}`).toEqual([])
+        await page.getByRole('button', { name: `Xem lại cả ${months}` }).click()
+      }
+    }
+  })
+}
+
 test('quản trị viên tạo, khoá tài khoản; nhân viên không vào được trang quản trị', async ({ page, browser }) => {
   await openDashboard(page, 'quan-tri')
   await page.getByRole('link', { name: 'Quản trị' }).click()

@@ -48,13 +48,14 @@ export function axisTicks(start: number, end: number, today: number, width: numb
   const ticks: Tick[] = []
   const days = (end - start) / DAY
   if (days > 75) {
-    const first = new Date(start)
-    for (let i = 0; ; i++) {
-      const time = Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + i, 1)
-      if (time > end) return ticks
+    // Chỗ hẹp thì ghi cách 2, 3 hoặc 6 tháng một lần để nhãn không đè nhau; luôn giữ tháng gần nhất.
+    const every = [1, 2, 3].find((n) => (width / days) * 30 * n >= 46) ?? 6
+    const latest = new Date(end)
+    for (let i = 0; ; i += every) {
+      const time = Date.UTC(latest.getUTCFullYear(), latest.getUTCMonth() - i, 1)
+      if (time < start) return ticks
       const date = new Date(time)
-      if (time >= start)
-        ticks.push({ time, label: `T${date.getUTCMonth() + 1}/${String(date.getUTCFullYear()).slice(2)}` })
+      ticks.unshift({ time, label: `T${date.getUTCMonth() + 1}/${String(date.getUTCFullYear()).slice(2)}` })
     }
   }
   const step = [1, 2, 7, 14].find((n) => (width / days) * n >= 52) ?? 28
@@ -62,4 +63,9 @@ export function axisTicks(start: number, end: number, today: number, width: numb
     if (time < end) ticks.unshift({ time: time + DAY / 2, label: formatDayMonth(time) })
   }
   return ticks
+}
+
+/** Kéo nhãn ở sát mép vào trong một chút để không bị cắt chữ; vạch chia vẫn ở đúng ngày. */
+export function labelPosition(x: number, width: number): number {
+  return Math.min(Math.max(x, 18), width - 18)
 }

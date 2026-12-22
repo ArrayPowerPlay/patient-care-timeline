@@ -6,7 +6,7 @@ import { memo, useEffect, useMemo, useRef } from 'react'
 import type { EventType } from '../api'
 import type { Row } from '../lib/patients'
 import { EVENT_STYLE } from '../lib/symbols'
-import { DAY, axisTicks, dayOf, parseTime } from '../lib/time'
+import { DAY, axisTicks, dayOf, labelPosition, parseTime } from '../lib/time'
 import { DRAW_ORDER } from '../lib/timeline'
 
 const HEIGHT = 46
@@ -99,7 +99,7 @@ export default function Overview({ rows, full, view, today, width, onChange }: P
       <Dots rows={rows} full={full} width={width} />
       <g ref={ref} className="brush" />
       {axisTicks(full[0], full[1], today, width).map((tick) => (
-        <text key={tick.time} x={x(tick.time)} y={HEIGHT + 13} textAnchor="middle">
+        <text key={tick.time} x={labelPosition(x(tick.time), width)} y={HEIGHT + 13} textAnchor="middle">
           {tick.label}
         </text>
       ))}

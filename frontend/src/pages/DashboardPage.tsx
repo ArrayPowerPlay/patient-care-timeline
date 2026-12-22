@@ -91,10 +91,11 @@ function Dashboard({ meta, patients, settings }: Data) {
   const position = history.findIndex(([id]) => id === selected)
 
   const compact = width < 1150
-  const callout = compact ? 76 : 108
-  // Quá hẹp (mở bảng chi tiết trên máy tính bảng) thì ẩn cột dịch vụ để chừa chỗ cho dòng thời gian.
+  // Rất hẹp khi mở bảng chi tiết trên máy tính bảng: ẩn cột dịch vụ và thu các cột để chừa chỗ cho dòng thời gian.
+  const narrow = width < 760
+  const callout = narrow ? 56 : compact ? 76 : 108
   const columns: Columns = compact
-    ? { admissions: 108, los: 38, name: 84, service: width < 760 ? 0 : 152 }
+    ? { admissions: narrow ? 78 : 108, los: 38, name: 84, service: narrow ? 0 : 152 }
     : { admissions: 112, los: 46, name: 100, service: 176 }
   const tableLeft = callout + 10
   const labelsWidth = tableLeft + columns.admissions + columns.los + columns.name + columns.service

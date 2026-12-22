@@ -249,6 +249,7 @@ a {
 
 .controls > div {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
 }
 
@@ -258,7 +259,7 @@ a {
 }
 
 .view-label {
-  height: 18px;
+  min-height: 18px;
   margin: 0;
   font-size: 12px;
 }
@@ -578,6 +579,12 @@ footer {
   border-left: 1px solid #b5b5b5;
   background: #fff;
   animation: slide-in 0.18s ease-out;
+}
+
+@media (width < 1200px) {
+  .panel {
+    width: 340px;
+  }
 }
 
 @keyframes slide-in {
