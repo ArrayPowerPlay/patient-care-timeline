@@ -638,6 +638,7 @@ a {
 
 .plot-frame {
   position: absolute;
+  z-index: 1;
   top: 0;
   bottom: 0;
   border: solid var(--line);
@@ -645,8 +646,11 @@ a {
   pointer-events: none;
 }
 
+/* Nằm trên dòng để nền sáng khi rê chuột không che mất số lần nhập viện. */
 .group {
   position: absolute;
+  z-index: 1;
+  pointer-events: none;
   border-bottom: 1px solid var(--line);
 }
 

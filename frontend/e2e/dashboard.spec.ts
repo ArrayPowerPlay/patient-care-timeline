@@ -443,3 +443,16 @@ test('quản trị viên tạo, khoá tài khoản; nhân viên không vào đư
   await page.getByRole('button', { name: 'Xoá tài khoản' }).click()
   await expect(row).toHaveCount(0)
 })
+
+test('rê chuột vào một dòng không che mất số lần nhập viện', async ({ page }) => {
+  await openDashboard(page, 'cham')
+  await page.locator('.tier-top .patient').first().hover()
+  // Tạm cho nhãn nhận chuột để hỏi trình duyệt phần tử nào đang nằm trên cùng.
+  const onTop = await page.locator('.tier-top .group span').first().evaluate((label) => {
+    const group = label.parentElement!
+    group.style.pointerEvents = 'auto'
+    const box = label.getBoundingClientRect()
+    return group.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
+  })
+  expect(onTop).toBe(true)
+})
