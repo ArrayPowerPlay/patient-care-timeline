@@ -76,7 +76,7 @@ export default function FilterBar({ meta, filters, onChange, onSave, onReset, me
       </div>
       <div className="filter-actions">
         <div>
-          <button type="button" className="primary" onClick={onSave}>
+          <button type="button" className="soft" onClick={onSave}>
             {t('Lưu làm mặc định')}
           </button>
           <button type="button" onClick={onReset}>

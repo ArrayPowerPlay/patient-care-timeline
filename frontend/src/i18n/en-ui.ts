@@ -38,7 +38,9 @@ export const EN_UI = {
   'Chưa lưu được: {error}': 'Could not save: {error}',
 
   // Dashboard
-  'Công cụ lập kế hoạch chăm sóc hằng ngày - Bệnh nhân ICT đang theo dõi': 'Daily Care Planning Tool - Patients Known to ICT',
+  'Kế hoạch chăm sóc hằng ngày': 'Daily care planning',
+  'Bệnh nhân ICT đang theo dõi': 'Patients known to ICT',
+  'bệnh nhân': 'patients',
   'Khung thời gian': 'Time window',
   'Ưu tiên theo': 'Prioritise by',
   'Số lần nhập viện': 'Admissions',
@@ -55,10 +57,9 @@ export const EN_UI = {
   'Kéo ngang trên dải để phóng to đoạn bất kỳ, hoặc bấm một chỗ để xem {n} ngày quanh đó':
     'Drag across the strip to zoom into any period, or click a spot to see the {n} days around it',
   'Dải tổng quan, kéo ngang để chọn đoạn phóng to': 'Overview strip, drag across to choose the period to zoom into',
-  'Bệnh nhân ICT đang theo dõi (được chăm sóc trong {care} ngày qua); nhập viện trong {n} ngày qua':
-    'Patients known to ICT (receiving care in the last {care} days), admitted in the last {n} day{s}',
-  'Bệnh nhân ICT đang theo dõi (được chăm sóc trong {care} ngày qua) hiện đang nằm viện (nhập viện cách đây hơn {n} ngày)':
-    'Patients known to ICT (receiving care in the last {care} days), currently in hospital (admitted more than {n} day{s} ago)',
+  'Mới nhập viện trong {n} ngày qua': 'Admitted in the last {n} day{s}',
+  'Đang nằm viện, nhập cách đây hơn {n} ngày': 'Still in hospital, admitted more than {n} day{s} ago',
+  'Bệnh nhân ICT được chăm sóc trong {n} ngày qua': 'Patients receiving ICT care in the last {n} days',
   'Số ngày đã nằm viện trong đợt này': 'Length of stay: days in hospital so far this stay',
   'Bệnh nhân': 'Patient',
   'Dịch vụ hiện tại': 'Current service',

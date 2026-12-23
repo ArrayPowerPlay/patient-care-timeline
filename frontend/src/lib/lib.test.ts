@@ -142,6 +142,7 @@ describe('dịch Việt/Anh', () => {
     expect([en.tData('Trầm cảm'), en.tData('Penicillin'), vi.tData('Trầm cảm')]).toEqual(['Depression', 'Penicillin', 'Trầm cảm'])
     expect(en.tStaff('BS. Tâm thần Lê Thu Hà')).toBe('Dr. Lê Thu Hà (Psychiatry)')
     expect(en.tStaff('ĐD. Lê Thu Hà')).toBe('Nurse Lê Thu Hà')
+    expect([en.tStaff('Quản trị viên'), vi.tStaff('Quản trị viên'), en.tStaff('Nam')]).toEqual(['Administrator', 'Quản trị viên', 'Nam'])
     expect(vi.tStaff('ĐD. Lê Thu Hà')).toBe('ĐD. Lê Thu Hà')
   })
 })

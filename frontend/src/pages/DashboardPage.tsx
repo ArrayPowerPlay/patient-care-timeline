@@ -68,7 +68,7 @@ function useWidth() {
 /** Dashboard khi đã có dữ liệu. */
 function Dashboard({ meta, patients, settings }: Data) {
   const { user } = useAuth()
-  const { t, tData } = useI18n()
+  const { t, tData, tStaff } = useI18n()
   const [filters, setFilters] = useState<Filters>(settings.filters)
   const [priority, setPriority] = useState<Priority>(settings.priority)
   const [months, setMonths] = useState<WindowMonths>(settings.window_months)
@@ -165,21 +165,22 @@ function Dashboard({ meta, patients, settings }: Data) {
     columns,
     plotWidth,
     selectedEvent: selected,
+    subtitle: t('Bệnh nhân ICT được chăm sóc trong {n} ngày qua', { n: filters.ict_days }),
     onHover: handleHover,
     onOpen: open,
   }
-  const periods = { care: filters.ict_days, n: filters.admitted_within }
+  const admittedWithin = { n: filters.admitted_within }
 
   return (
     <div className="dashboard" style={{ '--callout': `${callout}px` } as React.CSSProperties}>
       <div className="main">
-        <Header title={t('Công cụ lập kế hoạch chăm sóc hằng ngày - Bệnh nhân ICT đang theo dõi')} />
+        <Header title={t('Kế hoạch chăm sóc hằng ngày')} subtitle={t('Bệnh nhân ICT đang theo dõi')} />
         <FilterBar
           meta={meta}
           filters={filters}
           message={message ? t(...message) : ''}
           onChange={changeFilters}
-          onSave={() => save({ filters }, ['Đã lưu bộ lọc cho tài khoản {name}', { name: user.display_name }])}
+          onSave={() => save({ filters }, ['Đã lưu bộ lọc cho tài khoản {name}', { name: tStaff(user.display_name) }])}
           onReset={() => {
             setFilters(DEFAULT_FILTERS)
             setMessage(['Đã đưa bộ lọc về ban đầu'])
@@ -276,8 +277,8 @@ function Dashboard({ meta, patients, settings }: Data) {
                   />
                 </div>
               </section>
-              <PatientTier {...tier} className="tier-top" rows={top} title={t('Bệnh nhân ICT đang theo dõi (được chăm sóc trong {care} ngày qua); nhập viện trong {n} ngày qua', periods)} />
-              <PatientTier {...tier} className="tier-bottom" rows={bottom} title={t('Bệnh nhân ICT đang theo dõi (được chăm sóc trong {care} ngày qua) hiện đang nằm viện (nhập viện cách đây hơn {n} ngày)', periods)} />
+              <PatientTier {...tier} className="tier-top" rows={top} title={t('Mới nhập viện trong {n} ngày qua', admittedWithin)} />
+              <PatientTier {...tier} className="tier-bottom" rows={bottom} title={t('Đang nằm viện, nhập cách đây hơn {n} ngày', admittedWithin)} />
             </>
           )}
         </div>

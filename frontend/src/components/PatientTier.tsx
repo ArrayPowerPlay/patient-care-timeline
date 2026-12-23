@@ -22,6 +22,8 @@ export interface Columns {
 
 interface Props {
   title: string
+  /** Điều kiện chung của cả hai tầng, ghi nhạt cạnh tiêu đề. */
+  subtitle: string
   rows: Row[]
   priority: Priority
   windowMonths: WindowMonths
@@ -74,10 +76,13 @@ export default function PatientTier(props: Props) {
 
   return (
     <section className={`tier ${className}`} aria-label={title}>
-      <h2 className="tier-title">{title}</h2>
+      <h2 className="tier-title">
+        {title} <span>{props.subtitle}</span>
+      </h2>
       <div className="tier-content">
-        <div className="callout" data-testid="callout">
-          {rows.length}
+        <div className="callout">
+          <strong data-testid="callout">{rows.length}</strong>
+          {t('bệnh nhân')}
         </div>
         <div className="table">
           <div className="table-head">

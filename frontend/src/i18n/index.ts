@@ -14,13 +14,16 @@ const STAFF_TITLES: [prefix: string, english: (name: string) => string][] = [
   ['ĐD. ', (name) => `Nurse ${name}`],
 ]
 
+/** Tên hiển thị trùng với tên vai trò, ví dụ tài khoản quản trị tạo theo README. */
+const ROLE_NAMES: UiKey[] = ['Quản trị viên', 'Nhân viên y tế']
+
 export interface Translator {
   lang: Lang
   /** Dịch câu chữ của giao diện; TypeScript báo lỗi nếu câu chưa có bản tiếng Anh. */
   t: (key: UiKey, params?: Params) => string
   /** Dịch nội dung do máy chủ gửi (tên khoa, chẩn đoán, lỗi…); chưa có bản dịch thì giữ nguyên. */
   tData: (text: string) => string
-  /** Đổi chức danh của người phụ trách, giữ nguyên họ tên. */
+  /** Đổi chức danh trong tên người phụ trách hoặc tên tài khoản, giữ nguyên họ tên. */
   tStaff: (name: string) => string
 }
 
@@ -35,6 +38,8 @@ export function createTranslator(lang: Lang): Translator {
     },
     tData: (text) => (lang === 'en' ? (data[text] ?? text) : text),
     tStaff: (name) => {
+      const role = ROLE_NAMES.find((key) => key === name)
+      if (lang === 'en' && role) return EN_UI[role]
       const title = lang === 'en' && STAFF_TITLES.find(([prefix]) => name.startsWith(prefix))
       return title ? title[1](name.slice(title[0].length)) : name
     },

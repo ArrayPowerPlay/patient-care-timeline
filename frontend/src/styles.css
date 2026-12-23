@@ -1,19 +1,28 @@
-/* Giao diện chung. Màu xanh, khung và lưới bám theo hình 14.1-14.4 của sách. */
+/*
+ * Giao diện chung. Quy ước màu:
+ * - Xanh lá: khung ứng dụng và thứ bấm được. Đậm cho thanh đầu trang và lựa chọn đang bật, nhạt cho nền tiêu đề.
+ * - Đỏ: chỉ dành cho ý nghĩa lâm sàng (nhập viện, tái nhập nhiều, 0 lần chăm sóc), khung phóng to, lỗi và nút xoá.
+ * - Xám: nhãn và đường kẻ.
+ */
 
 :root {
   /* Xanh lá đậm hơn trong sách để chữ trắng trên nền xanh và chữ xanh trên nền trắng đều đủ tương phản. */
   --green: #377d27;
   --green-dark: #2a611d;
+  --green-soft: #e8f3e4;
+  --green-line: #b5d3ab;
+  --page: #f5f8f4;
+  --radius: 6px;
   --red: #b5121b;
   --admission: #cc3311;
   --text: #333;
-  --muted: #5c5c5c;
-  --line: #d7d7d7;
+  --muted: #596056;
+  --line: #dcdfda;
   --row-height: 54px;
   font-family: Arial, 'Liberation Sans', Helvetica, sans-serif;
   font-size: 14px;
   color: var(--text);
-  background: #fff;
+  background: var(--page);
 }
 
 * {
@@ -36,8 +45,8 @@ select,
 input {
   height: 30px;
   padding: 0 11px;
-  border: 1px solid #8a8a8a;
-  border-radius: 0;
+  border: 1px solid #9aa396;
+  border-radius: var(--radius);
   background: #fff;
 }
 
@@ -52,7 +61,8 @@ a.button {
   align-items: center;
   height: 30px;
   padding: 0 11px;
-  border: 1px solid #8a8a8a;
+  border: 1px solid #9aa396;
+  border-radius: var(--radius);
   background: #fff;
   color: var(--text);
   text-decoration: none;
@@ -61,9 +71,9 @@ a.button {
 
 button:hover:not(:disabled),
 a.button:hover {
-  border-color: #333;
-  background: #e6e6e6;
-  color: #111;
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
 }
 
 button:disabled {
@@ -92,9 +102,22 @@ a.button.primary:hover {
   color: #fff;
 }
 
+/* Hành động phụ: nổi hơn nút thường nhưng không tranh chỗ với dữ liệu. */
+button.soft {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-weight: bold;
+}
+
+button.soft:hover:not(:disabled) {
+  background: var(--green);
+  color: #fff;
+}
+
 button.danger {
   border-color: var(--red);
-  background: #fdeeee;
+  background: #fff;
   color: var(--red);
 }
 
@@ -147,46 +170,119 @@ a {
 .header {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
+  min-height: 52px;
+  padding: 8px 18px;
+  background: var(--green);
+  color: #fff;
 }
 
 .header h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
   margin: 0;
-  color: var(--green);
-  font-size: 20px;
+  font-size: 19px;
+}
+
+.header h1 span {
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: normal;
 }
 
 .account {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   margin-left: auto;
   white-space: nowrap;
 }
 
-/* Nút ngôn ngữ dùng màu cam để không lẫn với nút xanh lá, nút đỏ và màu của các sự kiện. */
+/* Nút trên thanh xanh: trang đích nền trắng cho nổi, đăng xuất chỉ viền sáng. */
+.header a.button {
+  border-color: #fff;
+  color: var(--green-dark);
+  font-weight: bold;
+}
+
+.header .account > button {
+  border-color: var(--green-line);
+  background: var(--green-dark);
+  color: #fff;
+}
+
+.header .account > button:hover {
+  border-color: #fff;
+  background: #fff;
+  color: var(--green-dark);
+}
+
+.header :focus-visible {
+  outline-color: #fff;
+  outline-offset: 2px;
+}
+
+.account-user {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-left: 12px;
+  border-left: 1px solid var(--green-line);
+  line-height: 24px;
+}
+
+.account-user svg {
+  fill: currentcolor;
+}
+
+/* Công tắc ngôn ngữ: rãnh xanh, bên đang chọn nổi lên. */
 .language {
   flex: none;
 }
 
-.language .segmented button {
+.language .segmented {
+  gap: 2px;
+  padding: 2px;
+  border-radius: 15px;
+  background: var(--green-soft);
+}
+
+.language .segmented button:is(:first-child, :last-child) {
   height: 26px;
-  padding: 0 8px;
-  border-color: #b04a00;
-  background: #fff1e3;
-  color: #9a4100;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--green-soft);
+  color: var(--green-dark);
   font-size: 13px;
   font-weight: bold;
 }
 
 .language .segmented button:hover {
-  background: #ffdcb8;
+  background: var(--green-line);
 }
 
 .language .segmented button[aria-pressed='true'] {
-  border-color: #b04a00;
-  background: #b04a00;
+  background: var(--green);
   color: #fff;
+}
+
+.header .language .segmented,
+.header .language .segmented button {
+  background: var(--green-dark);
+  color: #fff;
+}
+
+.header .language .segmented button:hover {
+  background: #1d4713;
+}
+
+.header .language .segmented button[aria-pressed='true'] {
+  background: #fff;
+  color: var(--green-dark);
 }
 
 .login .language {
@@ -197,23 +293,11 @@ a {
   margin-left: auto;
 }
 
-.account-user {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0 8px;
-  font-weight: bold;
-}
-
-.account-user svg {
-  fill: var(--green);
-}
-
 .filters {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 8px 14px;
+  gap: 8px 12px;
 }
 
 .filter {
@@ -223,11 +307,12 @@ a {
 }
 
 .filter > span:first-child {
-  color: var(--green);
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .filters .filter select {
-  width: 138px;
+  width: 134px;
 }
 
 .controls input {
@@ -245,6 +330,18 @@ a {
 
 .segmented {
   display: flex;
+}
+
+.segmented button {
+  border-radius: 0;
+}
+
+.segmented button:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.segmented button:last-child {
+  border-radius: 0 var(--radius) var(--radius) 0;
 }
 
 .segmented button + button {
@@ -294,16 +391,20 @@ a {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
-  padding: 12px 18px 8px;
+  padding: 0 18px 8px;
+}
+
+.main > .header {
+  margin: 0 -18px 2px;
 }
 
 .content {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   min-height: 0;
 }
 
@@ -329,7 +430,7 @@ a {
 .controls > div > span:first-child,
 .controls > label > span {
   width: 140px;
-  color: var(--green);
+  color: var(--muted);
 }
 
 .view-label {
@@ -346,7 +447,7 @@ a {
 }
 
 .view-label em {
-  color: var(--red);
+  color: var(--muted);
   font-style: normal;
 }
 
@@ -361,14 +462,13 @@ a {
 }
 
 .overview-frame {
-  fill: none;
+  fill: #fff;
   stroke: var(--line);
 }
 
-/* Đang xem toàn bộ: khung đỏ ôm cả dải. */
+/* Đang xem toàn bộ: viền xanh báo kéo được; khung đỏ chỉ hiện khi đã chọn một đoạn. */
 .overview-frame-full {
-  stroke: var(--red);
-  stroke-width: 2;
+  stroke: var(--green);
 }
 
 .brush .selection {
@@ -390,6 +490,9 @@ a {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line); /* dùng bóng thay viền để không làm lệch trục thời gian */
 }
 
 .tier-top {
@@ -401,12 +504,24 @@ a {
 }
 
 .tier-title {
-  margin: 0 0 6px;
-  padding: 5px 4px;
-  background: var(--green);
-  color: #fff;
-  font-size: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  margin: 0;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--green-line);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 16px;
   font-weight: bold;
+}
+
+.tier-title span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: normal;
 }
 
 .tier-content {
@@ -419,13 +534,19 @@ a {
 .callout {
   display: flex;
   flex: none;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   width: var(--callout);
-  border: 1px solid var(--line);
-  background: var(--green);
-  color: #fff;
+  border-right: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.callout strong {
+  color: var(--green);
   font-size: calc(var(--callout) * 0.5);
+  line-height: 1.1;
 }
 
 .table {
@@ -438,10 +559,11 @@ a {
 .table-head {
   display: flex;
   align-items: flex-end;
-  min-height: 32px;
-  padding-bottom: 3px;
+  min-height: 40px;
+  padding: 5px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 13.5px;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .table-head > span {
@@ -463,6 +585,7 @@ a {
   flex-wrap: wrap;
   gap: 4px 22px;
   min-width: 0;
+  color: var(--text);
   white-space: nowrap;
 }
 
@@ -475,17 +598,17 @@ a {
 }
 
 .table-body::-webkit-scrollbar {
-  width: 14px;
+  width: 12px;
 }
 
 .table-body::-webkit-scrollbar-track {
-  border: 1px solid var(--line);
-  background: #fff;
+  background: #f0f3ef;
 }
 
 .table-body::-webkit-scrollbar-thumb {
-  border: 1px solid #b5b5b5;
-  background: #ececec;
+  border: 2px solid #f0f3ef;
+  border-radius: 6px;
+  background: #a9b3a5;
 }
 
 /* Tầng trên cao vừa đủ số dòng, tối đa 5 dòng rồi cuộn. */
@@ -524,6 +647,11 @@ a {
   position: absolute;
   right: 0;
   left: 0;
+}
+
+/* Tô nhẹ cả dòng khi rê chuột để mắt không lạc sang bệnh nhân khác. */
+.row:hover {
+  background: #f1f7ee;
 }
 
 .cell {
@@ -628,9 +756,10 @@ a {
   z-index: 20;
   flex-direction: column;
   padding: 4px;
-  border: 1px solid #999;
+  border: 1px solid var(--green-line);
+  border-radius: var(--radius);
   background: #fff;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 20%);
   transform: translateX(-50%);
 }
 
@@ -657,7 +786,7 @@ footer {
   flex-direction: column;
   width: 390px;
   height: 100vh;
-  border-left: 1px solid #b5b5b5;
+  border-left: 1px solid var(--green-line);
   background: #fff;
   animation: slide-in 0.18s ease-out;
 }
@@ -695,10 +824,12 @@ footer {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 14px;
-  background: var(--green);
-  color: #fff;
-  font-size: 15px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--green-line);
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 17px;
 }
 
 .panel-bar .button {
@@ -707,18 +838,13 @@ footer {
 
 .panel-bar .button,
 .panel-bar .close {
-  border-color: #fff;
+  border-color: var(--green);
+  color: var(--green-dark);
   font-size: 14px;
 }
 
 .panel-bar .close {
-  color: var(--text);
   font-weight: bold;
-}
-
-.panel-bar :focus-visible {
-  outline-color: #fff;
-  outline-offset: 2px;
 }
 
 .panel-body {
@@ -744,6 +870,7 @@ footer {
   gap: 12px;
   padding: 8px 12px;
   border-left: 6px solid var(--event-color);
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--event-color) 14%, #fff);
 }
 
@@ -804,9 +931,11 @@ footer {
 /* ---------- Trang riêng của sự kiện ---------- */
 
 .event-page {
-  max-width: 720px;
+  max-width: 760px;
+  min-height: 100vh;
   margin: 0 auto;
-  padding: 24px;
+  padding: 24px 32px;
+  background: #fff;
   font-size: 14px;
 }
 
@@ -848,10 +977,13 @@ footer {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  width: 350px;
-  padding: 26px;
+  width: 370px;
+  padding: 24px 28px 28px;
   border: 1px solid var(--line);
-  border-top: 8px solid var(--green);
+  border-top: 6px solid var(--green);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 4px 20px rgb(42 97 29 / 10%);
 }
 
 .login h1 {
@@ -898,7 +1030,8 @@ footer {
   gap: 12px 16px;
   padding: 14px;
   border: 1px solid var(--line);
-  border-top: 5px solid var(--green);
+  border-radius: var(--radius);
+  background: #fff;
 }
 
 .create h2 {
@@ -916,12 +1049,15 @@ footer {
 
 .admin table {
   border-collapse: collapse;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .admin th {
-  padding: 8px;
-  background: var(--green);
-  color: #fff;
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--green-line);
+  background: var(--green-soft);
+  color: var(--green-dark);
   text-align: left;
 }
 
@@ -946,7 +1082,8 @@ footer {
 dialog {
   width: 380px;
   padding: 20px;
-  border: 1px solid #999;
+  border: 1px solid var(--green-line);
+  border-radius: 10px;
 }
 
 dialog form {

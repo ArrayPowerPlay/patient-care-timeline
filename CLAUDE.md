@@ -10,7 +10,7 @@ Dashboard giúp bác sĩ và nhân viên y tế xem lịch sử chăm sóc, nh�
 ## Nguyên tắc
 - Mỗi bệnh nhân một dòng, mỗi sự kiện một chấm. Không gộp mất sự kiện nào.
 - Chỉ có **4 loại sự kiện**. Không chia nhỏ nhập viện thành cấp cứu/theo lịch hay loại nào khác, kể cả trong dữ liệu và bảng chi tiết.
-- Giao diện tiếng Việt (mặc định) và tiếng Anh, đổi bằng nút EN/VI màu cam. Không thêm tính năng ngoài phạm vi khi chưa hỏi người dùng.
+- Giao diện tiếng Việt (mặc định) và tiếng Anh, đổi bằng nút EN/VI cùng tông xanh, nằm trên thanh đầu trang giữa "Quản trị" và tên tài khoản. Không thêm tính năng ngoài phạm vi khi chưa hỏi người dùng.
 - Dữ liệu là giả lập, phải ghi rõ trên giao diện (ở cuối trang, không đặt nhãn trên đầu trang). Không dùng logo NHS.
 
 ## Ký hiệu (màu slide 21 + hình slide 22)
@@ -21,7 +21,7 @@ Dashboard giúp bác sĩ và nhân viên y tế xem lịch sử chăm sóc, nh�
 | Chăm sóc thể chất | ● | `#AADDF5` |
 | Chăm sóc tâm thần | ■ | `#C8C8C8` |
 
-Màu xanh lá của giao diện là `#377D27` (đậm hơn sách) để chữ và nút đủ tương phản. Mọi nút phải đọc rõ cả lúc thường, khi rê chuột và khi bị khoá.
+Màu giao diện: xanh lá `#377D27` (đậm hơn sách) cho thanh đầu trang và lựa chọn đang bật, xanh nhạt `#E8F3E4` cho nền tiêu đề. Đỏ chỉ dành cho ý nghĩa lâm sàng, khung phóng to, lỗi và nút xoá; không thêm màu nhấn khác. Mọi nút phải đọc rõ cả lúc thường, khi rê chuột và khi bị khoá.
 
 Nhập viện phải luôn nổi bật nhất, kể cả với người mù màu. Khi đè nhau, thứ tự từ trên xuống: ▲, ▼, ■, ●.
 
@@ -67,7 +67,7 @@ Trượt ra từ bên phải, đồng bộ màu và ký hiệu với dashboard. 
 | ■ Tâm thần | Tại nhà/nội trú, tâm trạng, nhận thức, mức nguy cơ, kế hoạch |
 
 ### Ngôn ngữ
-- Dịch cả giao diện, nội dung hồ sơ lẫn thông báo lỗi; họ tên và tên hiển thị giữ nguyên. Cơ sở dữ liệu chỉ lưu tiếng Việt, frontend dịch khi hiển thị.
+- Dịch cả giao diện, nội dung hồ sơ lẫn thông báo lỗi; họ tên giữ nguyên, chỉ đổi chức danh (BS., ĐD.) và tên hiển thị trùng tên vai trò ("Quản trị viên"). Cơ sở dữ liệu chỉ lưu tiếng Việt, frontend dịch khi hiển thị.
 - Lựa chọn lưu theo trình duyệt (không theo tài khoản) vì trang đăng nhập cũng cần.
 - Thêm câu chữ mới thì thêm bản tiếng Anh vào `frontend/src/i18n/`: `en-ui.ts` cho giao diện, `en-data.json` cho dữ liệu và lỗi từ backend. TypeScript và pytest sẽ báo nếu thiếu.
 - Ngày tháng cả hai thứ tiếng đều là ngày/tháng/năm.

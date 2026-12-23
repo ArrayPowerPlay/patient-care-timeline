@@ -4,29 +4,31 @@ import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import LanguageSwitch from './LanguageSwitch'
 
-/** Đầu trang dùng chung cho dashboard và trang quản trị. */
-export default function Header({ title }: { title: string }) {
+/** Thanh đầu trang dùng chung: bên trái là tên trang, bên phải lần lượt là điều hướng, ngôn ngữ, tài khoản. */
+export default function Header({ title, subtitle }: { title: string; subtitle?: string }) {
   const { user, logout } = useAuth()
-  const { t } = useI18n()
+  const { t, tStaff } = useI18n()
   const onAdmin = useLocation().pathname === '/quan-tri'
   return (
     <header className="header">
-      <h1>{title}</h1>
+      <h1>
+        {title} {subtitle && <span>{subtitle}</span>}
+      </h1>
       <nav className="account" aria-label={t('Tài khoản')}>
+        {user.role === 'admin' && (
+          <Link className="button" to={onAdmin ? '/' : '/quan-tri'}>
+            {t(onAdmin ? 'Về dashboard' : 'Quản trị')}
+          </Link>
+        )}
         <LanguageSwitch />
         <span className="account-user">
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
             <circle cx="9" cy="5.5" r="3.5" />
             <path d="M2 16.5a7 6 0 0 1 14 0z" />
           </svg>
-          {user.display_name}
+          {tStaff(user.display_name)}
         </span>
-        {user.role === 'admin' && (
-          <Link className="button primary" to={onAdmin ? '/' : '/quan-tri'}>
-            {t(onAdmin ? 'Về dashboard' : 'Quản trị')}
-          </Link>
-        )}
-        <button type="button" className="danger" onClick={logout}>
+        <button type="button" onClick={logout}>
           {t('Đăng xuất')}
         </button>
       </nav>

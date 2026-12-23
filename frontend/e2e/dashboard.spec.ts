@@ -248,6 +248,7 @@ test('nút EN/VI dịch hết mọi trang, được nhớ, và giữ nguyên ph�
 test('trang quản trị tiếng Anh không còn chữ tiếng Việt', async ({ page }) => {
   await openDashboard(page, 'quan-tri')
   await page.getByRole('button', { name: 'EN', exact: true }).click()
+  await expect(page.locator('.account-user')).toHaveText('Administrator')
   await page.getByRole('link', { name: 'Admin' }).click()
   await expect(page.locator('.admin table')).toBeVisible()
   await page.getByRole('button', { name: 'Reset password' }).first().click()

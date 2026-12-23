@@ -16,7 +16,7 @@ export default defineConfig({
     command: [
       'rm -f data/e2e.db',
       `${cli} seed`,
-      ...users.map((u) => `${cli} create-user ${u} --password mat-khau-e2e --role ${u === 'quan-tri' ? 'admin' : 'clinician'}`),
+      ...users.map((u) => `${cli} create-user ${u} --password mat-khau-e2e ${u === 'quan-tri' ? '--role admin --name "Quản trị viên"' : '--role clinician'}`),
       `uv run uvicorn app.main:app --port ${PORT}`,
     ].join(' && '),
     env: { PCT_DB_PATH: 'data/e2e.db' },
