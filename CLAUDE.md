@@ -97,6 +97,7 @@ Trượt ra từ bên phải, đồng bộ màu và ký hiệu với dashboard. 
 - Kiểm thử: pytest, Vitest, Playwright.
 
 ## Quy ước
+- README có hai bản: `README.md` (tiếng Việt) và `README.en.md` (tiếng Anh). Sửa bản nào thì sửa luôn bản kia.
 - Mỗi file có chú thích mục đích ở đầu; mỗi class và hàm đều có mô tả.
 - Không thêm tên agent làm đồng tác giả trong commit.
 - Sửa lỗi thì tái hiện lỗi như người dùng thật trước, rồi mới sửa.

@@ -1,5 +1,7 @@
 # Patient care timeline
 
+**Tiếng Việt** | [English](README.en.md)
+
 Dashboard giúp bác sĩ và nhân viên y tế xem lịch sử chăm sóc, nhập viện, xuất viện của từng bệnh nhân đang nằm viện.
 Đây là bản cải tiến của dashboard ở Chapter 14, *The Big Book of Dashboards* (Wexler, Shaffer, Cotgreave).
 
