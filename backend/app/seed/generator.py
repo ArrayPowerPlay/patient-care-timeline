@@ -1,4 +1,4 @@
-"""Sinh 200 bệnh nhân giả lập từ một seed cố định.
+"""Sinh 500 bệnh nhân giả lập từ một seed cố định.
 
 Cách làm: mỗi bệnh nhân được dựng một "kế hoạch" gồm các đợt nằm viện và các lần chăm sóc,
 sau đó mới sinh nội dung y khoa khớp với bệnh rồi ghi vào cơ sở dữ liệu.
@@ -22,7 +22,8 @@ from app.seed.conditions import (
     Vitals,
 )
 
-PATIENT_COUNT = 200
+FIRST_COUNT = 200  # nhóm ban đầu, mã trong khoảng 1-250
+EXTRA_COUNT = 300  # nhóm bổ sung, mã trong khoảng 251-625
 SERVICE = "Nhập viện - BV đa khoa"
 TODAY = DATA_NOW.date()
 NEXT_VISIT_LIMIT = 30  # số ngày tối đa để coi lần khám sau là đúng lịch hẹn
@@ -352,9 +353,9 @@ def insert_lookups(conn: sqlite3.Connection) -> None:
 
 
 def patient_numbers(rng: random.Random) -> list[int]:
-    """Chọn 200 số trong 1-250, luôn gồm các mã xuất hiện trong sách."""
+    """Chọn 200 số trong 1-250 cho nhóm ban đầu, luôn gồm các mã xuất hiện trong sách."""
     others = [n for n in range(1, 251) if n not in BOOK_NUMBERS]
-    return sorted([*BOOK_NUMBERS, *rng.sample(others, PATIENT_COUNT - len(BOOK_NUMBERS))])
+    return sorted([*BOOK_NUMBERS, *rng.sample(others, FIRST_COUNT - len(BOOK_NUMBERS))])
 
 
 def insert_patient(conn: sqlite3.Connection, rng: random.Random, number: int) -> None:
@@ -460,4 +461,7 @@ def seed_database(conn: sqlite3.Connection, seed: int = SEED) -> None:
             conn.execute(f"DELETE FROM {table}")  # tên bảng cố định trong mã, không phải đầu vào
         insert_lookups(conn)
         for number in patient_numbers(rng):
+            insert_patient(conn, rng, number)
+        # Sinh nhóm bổ sung sau cùng để 200 bệnh nhân ban đầu giữ nguyên từng sự kiện.
+        for number in sorted(rng.sample(range(251, 626), EXTRA_COUNT)):
             insert_patient(conn, rng, number)

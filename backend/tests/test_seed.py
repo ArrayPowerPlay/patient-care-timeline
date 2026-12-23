@@ -45,23 +45,23 @@ def test_reseed_keeps_accounts(db):
 
 
 def test_every_patient_is_in_hospital_with_a_year_of_history(db):
-    """200 bệnh nhân, ai cũng đang nằm viện, có hơn 12 tháng lịch sử, không có sự kiện tương lai."""
+    """500 bệnh nhân, ai cũng đang nằm viện, có hơn 12 tháng lịch sử, không có sự kiện tương lai."""
     rows = db.execute(
         "SELECT MIN(occurred_at) AS first, MAX(occurred_at) AS last FROM events GROUP BY patient_id"
     ).fetchall()
-    assert len(rows) == 200
+    assert len(rows) == 500
     assert all(day(r["first"]) <= date(2015, 7, 19) for r in rows)
     assert max(r["last"] for r in rows) < DATA_NOW.isoformat()
-    assert db.execute("SELECT COUNT(*) FROM admissions WHERE status = 'current'").fetchone()[0] == 200
+    assert db.execute("SELECT COUNT(*) FROM admissions WHERE status = 'current'").fetchone()[0] == 500
 
 
 def test_ict_filter_widens_and_finally_shows_everyone(db):
-    """Mốc 30 < 60 < 90 ngày, và ở mốc 90 ngày thấy đủ 200 người."""
+    """Mốc 30 < 60 < 90 ngày, và ở mốc 90 ngày thấy đủ 500 người."""
     last = db.execute(
         "SELECT MAX(occurred_at) FROM events WHERE type IN ('physical', 'mental') GROUP BY patient_id"
     ).fetchall()
     counts = [sum((TODAY - day(r[0])).days <= n for r in last) for n in (30, 60, 90)]
-    assert counts[0] < counts[1] < counts[2] == 200
+    assert counts[0] < counts[1] < counts[2] == 500
 
 
 def test_stays_never_overlap(db):

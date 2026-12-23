@@ -71,10 +71,6 @@ export default function FilterBar({ meta, filters, onChange, onSave, onReset, me
           onChange={(ict_days) => set({ ict_days })}
         />
       </div>
-      <label className="check">
-        <input type="checkbox" checked={filters.frequent_only} onChange={(e) => set({ frequent_only: e.target.checked })} />
-        Từ 3 lần nhập viện
-      </label>
       <div className="filter-actions">
         <div>
           <button type="button" className="primary" onClick={onSave}>

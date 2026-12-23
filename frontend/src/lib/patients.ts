@@ -2,6 +2,7 @@
 import type { Filters, Patient, Priority } from '../api'
 import { DAY, dayOf, parseTime } from './time'
 
+/** Từ mức này trở lên thì số lần nhập viện được tô đỏ. */
 export const FREQUENT_ADMISSIONS = 3
 
 export const DEFAULT_FILTERS: Filters = {
@@ -11,7 +12,7 @@ export const DEFAULT_FILTERS: Filters = {
   hospital_id: null,
   admitted_within: 1,
   ict_days: 30,
-  frequent_only: false,
+  min_admissions: null,
 }
 
 /** Bệnh nhân kèm số lần nhập viện trong khung 5/12 tháng đang chọn. */
@@ -43,7 +44,7 @@ export function filterPatients(patients: Patient[], filters: Filters, windowStar
         daysSinceCare(p, today) <= filters.ict_days,
     )
     .map((patient) => ({ patient, admissions: countAdmissions(patient, windowStart) }))
-    .filter((row) => !filters.frequent_only || row.admissions >= FREQUENT_ADMISSIONS)
+    .filter((row) => row.admissions >= (filters.min_admissions ?? 0))
 }
 
 /** Xếp giảm dần theo cột ưu tiên; bằng nhau thì xét cột còn lại, cuối cùng theo mã bệnh nhân. */

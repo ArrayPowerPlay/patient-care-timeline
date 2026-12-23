@@ -4,6 +4,7 @@ import json
 import sqlite3
 from collections import defaultdict
 from datetime import date
+from threading import Lock
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Path, status
@@ -128,9 +129,20 @@ def read_meta(_: CurrentUser, db: Db) -> Meta:
     )
 
 
+# Mỗi lúc chỉ một yêu cầu đọc danh sách. Nếu 8 người cùng mở dashboard, để các luồng chạy chen nhau thì
+# ai cũng chờ khoảng 6 giây; xếp hàng thì mỗi lượt chỉ mất vài chục mili giây.
+_list_lock = Lock()
+
+
 @router.get("/patients")
 def list_patients(_: CurrentUser, db: Db) -> list[PatientRow]:
     """Mọi bệnh nhân đang nằm viện cùng toàn bộ đợt nằm viện và sự kiện."""
+    with _list_lock:
+        return build_patient_rows(db)
+
+
+def build_patient_rows(db: sqlite3.Connection) -> list[PatientRow]:
+    """Đọc và gom dữ liệu của mọi bệnh nhân, mỗi người một dòng."""
     stays: dict[int, list[Stay]] = defaultdict(list)
     for row in db.execute(
         "SELECT patient_id, id, admitted_at, discharged_at, status FROM admissions ORDER BY admitted_at"
@@ -143,7 +155,7 @@ def list_patients(_: CurrentUser, db: Db) -> list[PatientRow]:
                 status=row["status"],
             )
         )
-    # Gom sẵn mỗi bệnh nhân thành một dòng. Đọc từng sự kiện (hơn 12.000 dòng) buộc các luồng phải nhường
+    # Gom sẵn mỗi bệnh nhân thành một dòng. Đọc từng sự kiện (hơn 30.000 dòng) buộc các luồng phải nhường
     # nhau liên tục, khiến vài người mở dashboard cùng lúc có thể phải chờ gần 5 giây.
     events = {
         row["patient_id"]: sorted(json.loads(row["events"]), key=lambda event: (event[2], event[0]))

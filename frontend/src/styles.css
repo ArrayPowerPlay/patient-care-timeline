@@ -1,16 +1,17 @@
 /* Giao diện chung. Màu xanh, khung và lưới bám theo hình 14.1-14.4 của sách. */
 
 :root {
-  --green: #5dba46;
-  --green-text: #3f8f2c;
+  /* Xanh lá đậm hơn trong sách để chữ trắng trên nền xanh và chữ xanh trên nền trắng đều đủ tương phản. */
+  --green: #377d27;
+  --green-dark: #2a611d;
   --red: #b5121b;
   --admission: #cc3311;
-  --text: #444;
-  --muted: #6b6b6b;
+  --text: #333;
+  --muted: #5c5c5c;
   --line: #d7d7d7;
-  --row-height: 46px;
+  --row-height: 54px;
   font-family: Arial, 'Liberation Sans', Helvetica, sans-serif;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text);
   background: #fff;
 }
@@ -32,10 +33,10 @@ select {
 
 button,
 select,
-input:not([type='checkbox']) {
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid #a9a9a9;
+input {
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid #8a8a8a;
   border-radius: 0;
   background: #fff;
 }
@@ -45,12 +46,30 @@ button {
   white-space: nowrap;
 }
 
-button:hover:not(:disabled) {
-  background: #f1f1f1;
+/* Liên kết trông như nút. */
+a.button {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid #8a8a8a;
+  background: #fff;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+button:hover:not(:disabled),
+a.button:hover {
+  border-color: #333;
+  background: #e6e6e6;
+  color: #111;
 }
 
 button:disabled {
-  color: #aaa;
+  border-color: #c9c9c9;
+  background: #f2f2f2;
+  color: #707070;
   cursor: default;
 }
 
@@ -60,18 +79,31 @@ button:disabled {
 }
 
 button.primary,
-button.primary:hover {
-  border-color: var(--green-text);
-  background: var(--green-text);
+a.button.primary {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+button.primary:hover:not(:disabled),
+a.button.primary:hover {
+  border-color: var(--green-dark);
+  background: var(--green-dark);
   color: #fff;
 }
 
 button.danger {
   border-color: var(--red);
+  background: #fdeeee;
   color: var(--red);
 }
 
-button.link,
+button.danger:hover:not(:disabled) {
+  border-color: var(--red);
+  background: var(--red);
+  color: #fff;
+}
+
 a {
   height: auto;
   padding: 0;
@@ -87,12 +119,12 @@ a {
 }
 
 .success {
-  color: var(--green-text);
+  color: var(--green);
 }
 
 .note {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .frequent {
@@ -124,19 +156,24 @@ a {
   font-size: 20px;
 }
 
-.synthetic {
-  padding: 3px 8px;
-  border: 1px solid #c98a00;
-  color: #8a5f00;
-  font-size: 12px;
+.account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
   white-space: nowrap;
 }
 
-.account {
+.account-user {
   display: flex;
-  gap: 14px;
-  margin-left: auto;
-  white-space: nowrap;
+  align-items: center;
+  gap: 7px;
+  margin-right: 8px;
+  font-weight: bold;
+}
+
+.account-user svg {
+  fill: var(--green);
 }
 
 .filters {
@@ -153,15 +190,24 @@ a {
 }
 
 .filter > span:first-child {
-  color: var(--green-text);
+  color: var(--green);
 }
 
 .filters .filter select {
   width: 138px;
 }
 
+.controls input {
+  width: 100px;
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 .filters .filter-narrow select {
-  width: 112px;
+  width: 122px;
 }
 
 .segmented {
@@ -174,18 +220,11 @@ a {
 
 .segmented button[aria-pressed='true'] {
   position: relative;
-  border-color: var(--green-text);
-  background: var(--green-text);
+  z-index: 1;
+  border-color: var(--green);
+  background: var(--green);
   color: #fff;
   font-weight: bold;
-}
-
-.check {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  height: 28px;
-  white-space: nowrap;
 }
 
 .filter-actions {
@@ -205,8 +244,8 @@ a {
   top: calc(100% + 3px);
   right: 0;
   white-space: nowrap;
-  color: var(--green-text);
-  font-size: 12px;
+  color: var(--green);
+  font-size: 13px;
 }
 
 /* ---------- Bố cục dashboard ---------- */
@@ -215,7 +254,7 @@ a {
   display: flex;
   min-width: 960px;
   height: 100vh;
-  min-height: 860px;
+  min-height: 900px;
 }
 
 .main {
@@ -247,25 +286,33 @@ a {
   gap: 8px;
 }
 
-.controls > div {
+.controls > div,
+.controls > label {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
 }
 
-.controls > div > span:first-child {
-  width: 112px;
-  color: var(--green-text);
+.controls > div > span:first-child,
+.controls > label > span {
+  width: 140px;
+  color: var(--green);
 }
 
 .view-label {
-  min-height: 18px;
-  margin: 0;
-  font-size: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 28px;
+  margin-bottom: 4px;
+}
+
+.view-label button {
+  height: 28px;
 }
 
 .view-label em {
-  margin-left: 10px;
   color: var(--red);
   font-style: normal;
 }
@@ -277,7 +324,7 @@ a {
 .overview text,
 .axis text {
   fill: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .overview-frame {
@@ -285,9 +332,15 @@ a {
   stroke: var(--line);
 }
 
+/* Đang xem toàn bộ: khung đỏ ôm cả dải. */
+.overview-frame-full {
+  stroke: var(--red);
+  stroke-width: 2;
+}
+
 .brush .selection {
   fill: var(--red);
-  fill-opacity: 0.06;
+  fill-opacity: 0.1;
   stroke: var(--red);
   stroke-width: 2;
 }
@@ -319,9 +372,8 @@ a {
   padding: 5px 4px;
   background: var(--green);
   color: #fff;
-  font-size: 14px;
-  font-weight: normal;
-  letter-spacing: 0.2px;
+  font-size: 15px;
+  font-weight: bold;
 }
 
 .tier-content {
@@ -356,7 +408,7 @@ a {
   min-height: 32px;
   padding-bottom: 3px;
   border-bottom: 1px solid var(--line);
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 .table-head > span {
@@ -431,7 +483,7 @@ a {
   display: inline-block;
   position: sticky;
   top: 0;
-  padding: 14px 8px;
+  padding: 19px 8px;
 }
 
 .row {
@@ -443,7 +495,7 @@ a {
 
 .cell {
   flex: none;
-  padding: 14px 6px 0 8px;
+  padding: 19px 6px 0 8px;
   white-space: nowrap;
 }
 
@@ -459,7 +511,8 @@ a {
   background: none;
 }
 
-.patient:hover {
+.patient:hover:not(:disabled) {
+  background: none;
   text-decoration: underline;
 }
 
@@ -500,34 +553,29 @@ a {
 
 .bracket text {
   fill: var(--red);
-  font-size: 10.5px;
+  font-size: 11.5px;
 }
 
 .count {
   fill: #333;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: bold;
-}
-
-.count-physical {
-  font-size: 19px;
-}
-
-.count-mental {
-  font-size: 15px;
 }
 
 .count-zero {
   fill: var(--admission);
 }
 
+/* Số sự kiện trong ngày, nằm trong ký hiệu và mờ hơn các số khác. */
 .badge {
   fill: #222;
-  stroke: #fff;
-  stroke-width: 2.5;
-  paint-order: stroke;
-  font-size: 9.5px;
+  fill-opacity: 0.7;
   font-weight: bold;
+}
+
+.badge-admission {
+  fill: #fff;
+  fill-opacity: 0.95;
 }
 
 .ring {
@@ -563,7 +611,7 @@ footer {
   flex-wrap: wrap;
   gap: 2px 24px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 /* ---------- Bảng chi tiết ---------- */
@@ -581,9 +629,20 @@ footer {
   animation: slide-in 0.18s ease-out;
 }
 
+@media (width < 1500px) {
+  .dashboard {
+    min-height: 1000px;
+  }
+}
+
 @media (width < 1200px) {
   .panel {
     width: 340px;
+  }
+
+  /* Bộ lọc và tiêu đề xuống nhiều dòng, nên trang cao thêm để tầng dưới vẫn đủ chỗ. */
+  .dashboard {
+    min-height: 1140px;
   }
 }
 
@@ -602,27 +661,31 @@ footer {
 .panel-bar {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
   padding: 9px 14px;
   background: var(--green);
   color: #fff;
   font-size: 15px;
 }
 
-.panel-bar a {
+.panel-bar .button {
   margin-left: auto;
-  color: #fff;
-  font-size: 13px;
 }
 
-.close {
-  width: 28px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #fff;
-  font-size: 22px;
-  line-height: 1;
+.panel-bar .button,
+.panel-bar .close {
+  border-color: #fff;
+  font-size: 14px;
+}
+
+.panel-bar .close {
+  color: var(--text);
+  font-weight: bold;
+}
+
+.panel-bar :focus-visible {
+  outline-color: #fff;
+  outline-offset: 2px;
 }
 
 .panel-body {
@@ -662,7 +725,7 @@ footer {
 
 .event h3 {
   margin: 18px 0 0;
-  color: var(--green-text);
+  color: var(--green);
   font-size: 14px;
 }
 
@@ -672,7 +735,7 @@ footer {
 
 .field {
   display: grid;
-  grid-template-columns: 128px 1fr;
+  grid-template-columns: 132px 1fr;
   gap: 10px;
   padding: 6px 0;
   border-bottom: 1px solid #ececec;
@@ -702,7 +765,7 @@ footer {
 .vitals span {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 /* ---------- Trang riêng của sự kiện ---------- */
@@ -764,7 +827,7 @@ footer {
 
 .login h1 {
   margin: 0 0 4px;
-  color: var(--green-text);
+  color: var(--green);
   font-size: 20px;
 }
 
@@ -840,7 +903,7 @@ footer {
 
 .admin .locked td {
   background: #f5f5f5;
-  color: #777;
+  color: #666;
 }
 
 .actions {

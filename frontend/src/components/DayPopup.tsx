@@ -13,14 +13,14 @@ interface Props {
 
 /** Danh sách giờ tăng dần từ trên xuống, đặt dưới chấm (hoặc phía trên nếu gần mép dưới màn hình). */
 export default function DayPopup({ target, onOpen, onEnter, onLeave }: Props) {
-  const height = target.group.events.length * 28 + 10
+  const height = target.group.events.length * 32 + 10
   const above = target.y + height + 14 > window.innerHeight
   return (
     <div
       className="popup"
       role="menu"
       aria-label={`Sự kiện trong ngày của ${target.code}`}
-      style={{ left: Math.min(target.x, window.innerWidth - 60), top: above ? target.y - height - 9 : target.y + 9 }}
+      style={{ left: Math.min(target.x, window.innerWidth - 60), top: above ? target.y - height - 11 : target.y + 11 }}
       onPointerEnter={onEnter}
       onPointerLeave={onLeave}
     >

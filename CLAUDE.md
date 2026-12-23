@@ -11,7 +11,7 @@ Dashboard giúp bác sĩ và nhân viên y tế xem lịch sử chăm sóc, nh�
 - Mỗi bệnh nhân một dòng, mỗi sự kiện một chấm. Không gộp mất sự kiện nào.
 - Chỉ có **4 loại sự kiện**. Không chia nhỏ nhập viện thành cấp cứu/theo lịch hay loại nào khác, kể cả trong dữ liệu và bảng chi tiết.
 - Giao diện tiếng Việt. Không thêm tính năng ngoài phạm vi khi chưa hỏi người dùng.
-- Dữ liệu là giả lập, phải ghi rõ trên giao diện. Không dùng logo NHS.
+- Dữ liệu là giả lập, phải ghi rõ trên giao diện (ở cuối trang, không đặt nhãn trên đầu trang). Không dùng logo NHS.
 
 ## Ký hiệu (màu slide 21 + hình slide 22)
 | Sự kiện | Hình | Màu |
@@ -20,6 +20,8 @@ Dashboard giúp bác sĩ và nhân viên y tế xem lịch sử chăm sóc, nh�
 | Xuất viện | ▼ | `#6699CC` |
 | Chăm sóc thể chất | ● | `#AADDF5` |
 | Chăm sóc tâm thần | ■ | `#C8C8C8` |
+
+Màu xanh lá của giao diện là `#377D27` (đậm hơn sách) để chữ và nút đủ tương phản. Mọi nút phải đọc rõ cả lúc thường, khi rê chuột và khi bị khoá.
 
 Nhập viện phải luôn nổi bật nhất, kể cả với người mù màu. Khi đè nhau, thứ tự từ trên xuống: ▲, ▼, ■, ●.
 
@@ -32,7 +34,7 @@ Nhập viện phải luôn nổi bật nhất, kể cả với người mù màu
 ### Bộ lọc
 - Khu vực, Nhóm, Phòng khám, Bệnh viện, Nhập viện trong N ngày.
 - ICT chăm sóc trong 30/60/90 ngày (mặc định 30).
-- "Từ 3 lần nhập viện": chỉ hiện nhóm này.
+- "Số lần nhập viện từ" (đặt dưới "Ưu tiên theo"): người dùng tự nhập số, chỉ hiện bệnh nhân có từ bấy nhiêu lần trở lên trong khung đang chọn. Bỏ trống là tất cả (mặc định).
 - Nút "Lưu làm mặc định" (lưu theo tài khoản) và "Đặt lại".
 
 ### Số lần nhập viện và thứ tự ưu tiên
@@ -42,15 +44,15 @@ Nhập viện phải luôn nổi bật nhất, kể cả với người mù màu
 - Bác sĩ tự chọn bằng nút "Ưu tiên theo: [Số lần nhập viện] [LOS]". Xếp giảm dần; nếu bằng nhau thì xét cột còn lại. Lần đầu đăng nhập để Số lần nhập viện. Lựa chọn lưu theo tài khoản.
 
 ### Dòng thời gian
-- Nút 5 tháng (mặc định) / 12 tháng. Dải tổng quan ở trên có khung đỏ kéo được để phóng to.
+- Nút 5 tháng (mặc định) / 12 tháng. Dải tổng quan ở trên: kéo ngang ở bất kỳ đâu để vẽ khung đỏ phóng to đúng đoạn đó, bấm một chỗ thì xem 30 ngày quanh đó. Đã phóng to thì có nút "Cũ hơn" / "Mới hơn" và kéo được khung hay hai tay nắm.
 - Ngoặc dưới dòng nối ▲ với ▼ của cùng đợt, ghi số ngày. Nhập và xuất cùng ngày thì ghi số giờ, không ghi "0 ngày".
 - Đợt thiếu ngày xuất viện (như Patient 103): không vẽ ngoặc, không ghi chú gì.
-- Số lần chăm sóc ghi trên từng giai đoạn (trước, trong, sau khi nằm viện), dạng `5 ● / 3 ■`. Chỉ có một loại thì chỉ ghi loại đó.
+- Số lần chăm sóc ghi trên từng giai đoạn (trước, trong, sau khi nằm viện), dạng `5 ● / 3 ■`, chữ nhỏ và sát nhau, căn chính giữa hai mốc nhập/xuất viện (quãng trước lần nhập đầu tiên thì căn giữa các chấm). Chỉ có một loại thì chỉ ghi loại đó.
 - Giai đoạn ở nhà sau xuất viện mà không có lần chăm sóc nào thì ghi `0` màu đỏ. Trong viện không có lần nào thì để trống (theo slide 19).
 - Dấu `*` khi giai đoạn bị mốc đầu khung xem cắt.
 
 ### Nhiều sự kiện trong một ngày
-- Chấm hiện như thường, có số nhỏ ở góc cho biết số sự kiện trong ngày, ví dụ `▲³`.
+- Ký hiệu to hơn một chút, số sự kiện trong ngày nằm trọn bên trong ký hiệu và mờ hơn các số khác.
 - Hover (hoặc chạm) hiện khung nhỏ chỉ gồm ký hiệu + giờ, tăng dần từ trên xuống. Bấm vào một dòng thì mở đúng sự kiện đó.
 
 ### Bảng chi tiết
@@ -65,14 +67,14 @@ Trượt ra từ bên phải, đồng bộ màu và ký hiệu với dashboard. 
 | ■ Tâm thần | Tại nhà/nội trú, tâm trạng, nhận thức, mức nguy cơ, kế hoạch |
 
 ### Tài khoản
-- Quản trị viên tạo sẵn ở màn hình `/quan-tri` (hoặc bằng lệnh), không có tự đăng ký. Mọi tài khoản xem được tất cả bệnh nhân.
+- Quản trị viên tạo sẵn ở màn hình `/quan-tri` (hoặc bằng lệnh), không có tự đăng ký. Khi tạo phải nhập mật khẩu hai lần. Mọi tài khoản xem được tất cả bệnh nhân.
 - Lưu theo tài khoản: bộ lọc, cột ưu tiên, khung 5/12 tháng.
 - Mật khẩu được băm, phiên tự hết hạn, API bệnh nhân bắt buộc đăng nhập.
 
 ## Dữ liệu giả lập
-- 200 bệnh nhân, sinh từ seed cố định, có ít nhất 12 tháng lịch sử, tất cả đang nằm viện.
+- 500 bệnh nhân (200 người ban đầu giữ nguyên, thêm 300 người mã 251-625), sinh từ seed cố định, có ít nhất 12 tháng lịch sử, tất cả đang nằm viện.
 - Ngày hiện tại của dữ liệu cố định là **19/07/2016** (suy từ hình gốc: nhập 18/07 thì LOS = 1). Không dùng ngày của máy.
-- Số người ở hai tầng lấy theo dữ liệu tự sinh, không cần khớp 14 / 124 của sách. Mốc ICT 30 < 60 < 90 ngày, và ở mốc 90 ngày phải thấy đủ 200 người.
+- Số người ở hai tầng lấy theo dữ liệu tự sinh, không cần khớp 14 / 124 của sách. Mốc ICT 30 < 60 < 90 ngày, và ở mốc 90 ngày phải thấy đủ 500 người.
 - Triệu chứng, chẩn đoán, sinh hiệu, thuốc phải khớp với bệnh: tim mạch, hô hấp, tiểu đường, thận, đột quỵ, gãy xương, nhiễm trùng, sa sút trí tuệ, trầm cảm…
 - Ca khó phải có: nhiều sự kiện một ngày, nhập và xuất cùng ngày, xuất rồi tái nhập cùng ngày, nhập viện 5-6 lần, chăm sóc hằng ngày.
 - Ba ca dựng theo slide (ngày ước lượng từ slide 17 và 19, năm 2016):

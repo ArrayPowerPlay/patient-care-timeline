@@ -32,11 +32,11 @@ export default function DetailPanel({ eventId, previousId, nextId, onSelect, onC
     <aside className="panel" aria-label="Chi tiết sự kiện">
       <div className="panel-bar">
         <strong>{event?.patient.code}</strong>
-        <a href={`/su-kien/${eventId}`} target="_blank" rel="noreferrer">
+        <a className="button" href={`/su-kien/${eventId}`} target="_blank" rel="noreferrer">
           Mở trang riêng
         </a>
-        <button type="button" className="close" aria-label="Đóng" title="Đóng (Esc)" onClick={onClose}>
-          ×
+        <button type="button" className="close" title="Đóng (Esc)" onClick={onClose}>
+          ✕ Đóng
         </button>
       </div>
       <div className="panel-body" ref={bodyRef}>

@@ -6,14 +6,15 @@ import DayPopup from '../components/DayPopup'
 import DetailPanel from '../components/DetailPanel'
 import FilterBar from '../components/FilterBar'
 import Header from '../components/Header'
-import Overview, { type View } from '../components/Overview'
+import Overview, { CLICK_DAYS } from '../components/Overview'
 import PatientTier, { type Columns } from '../components/PatientTier'
 import Segmented from '../components/Segmented'
 import type { DayTarget } from '../components/TimelineRow'
 import { DEFAULT_FILTERS, filterPatients, sortRows, splitTiers } from '../lib/patients'
-import { DAY, dayOf, formatDate, formatDayMonth, monthsBefore, parseTime } from '../lib/time'
+import { DAY, dayOf, formatDate, formatDayMonth, monthsBefore, parseTime, placeView, type View } from '../lib/time'
 
 const POPUP_DELAY = 180
+const MAX_ADMISSIONS = 99
 
 interface Data {
   meta: Meta
@@ -95,8 +96,8 @@ function Dashboard({ meta, patients, settings }: Data) {
   const narrow = width < 760
   const callout = narrow ? 56 : compact ? 76 : 108
   const columns: Columns = compact
-    ? { admissions: narrow ? 78 : 108, los: 38, name: 84, service: narrow ? 0 : 152 }
-    : { admissions: 112, los: 46, name: 100, service: 176 }
+    ? { admissions: narrow ? 82 : 122, los: 44, name: 92, service: narrow ? 0 : 166 }
+    : { admissions: 124, los: 50, name: 104, service: 180 }
   const tableLeft = callout + 10
   const labelsWidth = tableLeft + columns.admissions + columns.los + columns.name + columns.service
   const plotWidth = Math.max(260, width - labelsWidth - scrollbar)
@@ -107,6 +108,12 @@ function Dashboard({ meta, patients, settings }: Data) {
       () => setMessage(success),
       (e) => setMessage(`Chưa lưu được: ${errorMessage(e)}`),
     )
+
+  /** Đổi bộ lọc và xoá thông báo cũ. */
+  const changeFilters = (next: Filters) => {
+    setFilters(next)
+    setMessage('')
+  }
 
   const cancelClose = useCallback(() => window.clearTimeout(closeTimer.current), [])
   /** Rời chấm thì đợi một chút mới đóng khung nhỏ, để người dùng kịp đưa chuột vào khung. */
@@ -137,6 +144,11 @@ function Dashboard({ meta, patients, settings }: Data) {
     }
   }, [popup])
 
+  /** Dời khung phóng to sang đoạn liền trước (-1) hoặc liền sau (1). */
+  const shift = (direction: -1 | 1) => setZoom(placeView(view[0] + direction * (view[1] - view[0]), view[1] - view[0], full))
+  // Chỗ hẹp thì rút gọn chữ ở dòng hướng dẫn phóng to.
+  const shortLabel = plotWidth < 620
+
   const tier = {
     priority,
     windowMonths: months,
@@ -161,10 +173,7 @@ function Dashboard({ meta, patients, settings }: Data) {
           meta={meta}
           filters={filters}
           message={message}
-          onChange={(next) => {
-            setFilters(next)
-            setMessage('')
-          }}
+          onChange={changeFilters}
           onSave={() => save({ filters }, `Đã lưu bộ lọc cho tài khoản ${user.display_name}`)}
           onReset={() => {
             setFilters(DEFAULT_FILTERS)
@@ -207,22 +216,48 @@ function Dashboard({ meta, patients, settings }: Data) {
                       }}
                     />
                   </div>
+                  <label>
+                    <span>Số lần nhập viện từ</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={MAX_ADMISSIONS}
+                      placeholder="Tất cả"
+                      title="Chỉ hiện bệnh nhân nhập viện từ bấy nhiêu lần trở lên trong khung thời gian đang chọn. Bỏ trống để hiện tất cả."
+                      value={filters.min_admissions ?? ''}
+                      onChange={(e) => {
+                        const count = Math.min(Math.trunc(Number(e.target.value)), MAX_ADMISSIONS)
+                        changeFilters({ ...filters, min_admissions: count >= 1 ? count : null })
+                      }}
+                    />
+                  </label>
                 </div>
                 <div>
-                  <p className="view-label">
+                  <div className="view-label">
                     {zoom ? (
                       <>
-                        Đang phóng to: {formatDayMonth(view[0])} – {formatDate(view[1] - DAY)}{' '}
-                        <button type="button" className="link" onClick={() => setZoom(null)}>
+                        <button type="button" aria-label="Xem đoạn cũ hơn" disabled={view[0] <= full[0]} onClick={() => shift(-1)}>
+                          ◀{!shortLabel && ' Cũ hơn'}
+                        </button>
+                        <strong>
+                          {formatDayMonth(view[0])} – {formatDate(view[1] - DAY)}
+                        </strong>
+                        <button type="button" aria-label="Xem đoạn mới hơn" disabled={view[1] >= full[1]} onClick={() => shift(1)}>
+                          {!shortLabel && 'Mới hơn '}▶
+                        </button>
+                        <button type="button" onClick={() => setZoom(null)}>
                           Xem lại cả {months} tháng
                         </button>
                       </>
                     ) : (
                       <>
-                        Tổng quan {months} tháng <em>⟷ kéo khung đỏ để phóng to</em>
+                        <strong>Tổng quan {months} tháng</strong>
+                        <em>
+                          ⟷ Kéo ngang trên dải để phóng to{!shortLabel && ` đoạn bất kỳ, hoặc bấm một chỗ để xem ${CLICK_DAYS} ngày quanh đó`}
+                        </em>
                       </>
                     )}
-                  </p>
+                  </div>
                   <Overview
                     rows={allRows}
                     full={full}

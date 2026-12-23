@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { EventTuple, Patient, Stay } from '../api'
 import { DEFAULT_FILTERS, countAdmissions, filterPatients, groupRows, sortRows, splitTiers } from './patients'
-import { DAY, axisTicks, dayOf, monthsBefore, parseTime } from './time'
+import { DAY, axisTicks, dayOf, monthsBefore, parseTime, placeView } from './time'
 import { buildBrackets, buildStages, groupByDay, hasCount, nearestDay, spreadLabels } from './timeline'
 
 const NOW = parseTime('2016-07-19T08:00')
@@ -38,6 +38,12 @@ describe('thời gian', () => {
     expect(new Date(FIVE).toISOString()).toMatch(/^2016-02-19/)
     expect(new Date(TWELVE).toISOString()).toMatch(/^2015-07-19/)
   })
+  it('đặt khoảng phóng to không vượt ra ngoài khung', () => {
+    expect(placeView(-50, 30, [0, 100])).toEqual([0, 30])
+    expect(placeView(40, 30, [0, 100])).toEqual([40, 70])
+    expect(placeView(90, 30, [0, 100])).toEqual([70, 100])
+    expect(placeView(10, 300, [0, 100])).toEqual([0, 100])
+  })
   it('trục chia theo tháng, và theo ngày khi phóng to', () => {
     expect(axisTicks(FIVE, TODAY + DAY, TODAY, 900).map((t) => t.label)).toEqual(['T3/16', 'T4/16', 'T5/16', 'T6/16', 'T7/16'])
     expect(axisTicks(TWELVE, TODAY + DAY, TODAY, 370).map((t) => t.label)).toEqual(['T9/15', 'T11/15', 'T1/16', 'T3/16', 'T5/16', 'T7/16'])
@@ -51,14 +57,15 @@ describe('đếm, lọc và sắp xếp', () => {
     expect(countAdmissions(p, FIVE)).toBe(2)
     expect(countAdmissions(p, TWELVE)).toBe(3)
   })
-  it('lọc theo ngày chăm sóc gần nhất và theo từ 3 lần nhập viện', () => {
+  it('lọc theo ngày chăm sóc gần nhất và theo số lần nhập viện tối thiểu', () => {
     const recent = patient(1, [current], [['physical', '2016-06-19T10:00']])
     const older = patient(2, [current], [['mental', '2016-06-18T10:00']])
-    const ids = (ict_days: 30 | 60, frequent_only = false) =>
-      filterPatients([recent, older], { ...DEFAULT_FILTERS, ict_days, frequent_only }, FIVE, TODAY).map((r) => r.patient.id)
+    const ids = (ict_days: 30 | 60, min_admissions: number | null = null) =>
+      filterPatients([recent, older], { ...DEFAULT_FILTERS, ict_days, min_admissions }, FIVE, TODAY).map((r) => r.patient.id)
     expect(ids(30)).toEqual([1])
     expect(ids(60)).toEqual([1, 2])
-    expect(ids(60, true)).toEqual([])
+    expect(ids(60, 1)).toEqual([1, 2])
+    expect(ids(60, 2)).toEqual([])
   })
   it('xếp giảm dần, bằng nhau thì xét cột còn lại rồi tới mã', () => {
     const make = (id: number, admissions: number, los: number) => ({ admissions, patient: { ...patient(id, [current]), los } })
@@ -114,5 +121,10 @@ describe('chấm và nhãn', () => {
     expect(centers[0]).toBeGreaterThanOrEqual(15)
     expect(centers.at(-1)).toBeLessThanOrEqual(285)
     expect(centers[3]).toBe(200)
+  })
+  it('nhãn có trọng số lớn ít bị đẩy lệch hơn', () => {
+    const [light, heavy] = spreadLabels([{ center: 100, width: 30 }, { center: 110, width: 30, weight: 9 }], 0, 300)
+    expect(heavy - light).toBe(30)
+    expect(heavy).toBeCloseTo(112)
   })
 })

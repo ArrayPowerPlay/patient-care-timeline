@@ -1,10 +1,10 @@
 """API đọc và lưu cài đặt riêng của từng tài khoản."""
 
 import sqlite3
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import APIRouter
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.security import CurrentUser, Db
 
@@ -20,7 +20,15 @@ class Filters(BaseModel):
     hospital_id: int | None = None
     admitted_within: int = Field(default=1, ge=1, le=90)
     ict_days: Literal[30, 60, 90] = 30
-    frequent_only: bool = False
+    min_admissions: int | None = Field(default=None, ge=1, le=99)
+
+    @model_validator(mode="before")
+    @classmethod
+    def convert_frequent_only(cls, data: Any) -> Any:
+        """Bộ lọc lưu từ bản cũ dùng ô tick "Từ 3 lần nhập viện"; đổi sang số lần tối thiểu là 3."""
+        if isinstance(data, dict) and data.get("frequent_only") and "min_admissions" not in data:
+            return {**data, "min_admissions": 3}
+        return data
 
 
 class Settings(BaseModel):

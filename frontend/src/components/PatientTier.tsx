@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from 'react'
 import type { EventType, Priority, WindowMonths } from '../api'
 import { FREQUENT_ADMISSIONS, groupRows, type Row } from '../lib/patients'
 import { EVENT_STYLE } from '../lib/symbols'
-import { axisTicks, labelPosition } from '../lib/time'
+import { axisTicks, labelPosition, type View } from '../lib/time'
 import EventSymbol from './EventSymbol'
-import { PLOT_PADDING, type View } from './Overview'
+import { PLOT_PADDING } from './Overview'
 import TimelineRow, { ROW_HEIGHT, type DayTarget } from './TimelineRow'
 
 const EXTRA_ROWS = 4
@@ -36,7 +36,7 @@ interface Props {
   className: string
 }
 
-/** Vẽ một tầng. Chỉ dựng các dòng đang nằm trong vùng cuộn để vẫn mượt khi có 200 bệnh nhân. */
+/** Vẽ một tầng. Chỉ dựng các dòng đang nằm trong vùng cuộn để vẫn mượt khi có 500 bệnh nhân. */
 export default function PatientTier(props: Props) {
   const { title, rows, priority, windowMonths, view, today, columns, plotWidth, className } = props
   const bodyRef = useRef<HTMLDivElement>(null)

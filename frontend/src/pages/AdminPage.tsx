@@ -42,6 +42,14 @@ export default function AdminPage() {
     }
   }
 
+  /** Hai lần nhập mật khẩu phải giống nhau, nếu không trình duyệt chặn gửi và báo ngay tại ô. */
+  const checkPasswords = (event: FormEvent<HTMLFormElement>) => {
+    const fields = event.currentTarget.elements
+    const password = fields.namedItem('password') as HTMLInputElement
+    const again = fields.namedItem('password_again') as HTMLInputElement
+    again.setCustomValidity(again.value === password.value ? '' : 'Mật khẩu nhập lại chưa khớp.')
+  }
+
   /** Tạo tài khoản từ biểu mẫu. */
   const create = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -69,7 +77,7 @@ export default function AdminPage() {
   return (
     <div className="admin">
       <Header title="Quản trị tài khoản" />
-      <form className="create" onSubmit={create}>
+      <form className="create" onInput={checkPasswords} onSubmit={create}>
         <h2>Tạo tài khoản</h2>
         <label className="filter">
           <span>Tên đăng nhập</span>
@@ -82,6 +90,10 @@ export default function AdminPage() {
         <label className="filter">
           <span>Mật khẩu (ít nhất 6 ký tự)</span>
           <input name="password" type="password" required minLength={6} autoComplete="new-password" />
+        </label>
+        <label className="filter">
+          <span>Nhập lại mật khẩu</span>
+          <input name="password_again" type="password" required autoComplete="new-password" />
         </label>
         <label className="filter">
           <span>Vai trò</span>

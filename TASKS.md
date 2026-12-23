@@ -53,3 +53,9 @@ Người dùng đã xác nhận cả ba điểm:
 - [x] Xem thử ở chế độ mù màu đỏ, mù màu lục và đen trắng: ▲ vẫn nổi nhất.
 - [x] Thử trên màn hình laptop và máy tính bảng.
 - [x] Hoàn thiện `README.md` kèm ảnh chụp dashboard.
+
+## 8. Chỉnh theo góp ý
+- [x] Dòng cao hơn, chữ to hơn, các nút đủ tương phản, gọn lại nhãn số lần và số trong ký hiệu.
+- [x] Phóng to được đoạn lịch sử bất kỳ; lọc theo số lần nhập viện tự nhập.
+- [x] Sửa góc tài khoản, bỏ nhãn "Dữ liệu giả lập" ở đầu trang, nhập lại mật khẩu khi tạo tài khoản.
+- [x] Tăng lên 500 bệnh nhân.

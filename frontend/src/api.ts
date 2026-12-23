@@ -62,7 +62,8 @@ export interface Filters {
   hospital_id: number | null
   admitted_within: number
   ict_days: 30 | 60 | 90
-  frequent_only: boolean
+  /** Chỉ hiện người nhập viện từ bấy nhiêu lần; null là tất cả. */
+  min_admissions: number | null
 }
 
 export interface Settings {

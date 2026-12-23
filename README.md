@@ -12,7 +12,7 @@ Dashboard giúp bác sĩ và nhân viên y tế xem lịch sử chăm sóc, nh�
 - Mỗi bệnh nhân một dòng, mỗi sự kiện một chấm: ▲ nhập viện, ▼ xuất viện, ● chăm sóc thể chất, ■ chăm sóc tâm thần.
 - Hai tầng với ô số lớn: người mới nhập viện, và người nhập trước đó còn đang nằm.
 - Ngoặc ghi số ngày nằm viện, số lần chăm sóc ở từng giai đoạn, số `0` đỏ khi về nhà mà không được chăm sóc.
-- Khung 5 hoặc 12 tháng, kéo khung đỏ ở dải tổng quan để phóng to.
+- Khung 5 hoặc 12 tháng, kéo ngang trên dải tổng quan để phóng to đoạn bất kỳ, kể cả lịch sử cũ.
 - Bộ lọc, cột ưu tiên và khung thời gian lưu riêng theo tài khoản.
 - Bấm một chấm để mở bảng chi tiết; có trang riêng để in.
 - Màn hình quản trị tài khoản.
@@ -149,7 +149,7 @@ erDiagram
 - Mỗi đợt nằm viện (`admissions`) sinh ra một sự kiện ▲ và, nếu có ngày ra, một sự kiện ▼.
 - LOS, số lần nhập viện, số ngày từ lần ra viện trước, chăm sóc nối tiếp **không lưu** trong bảng mà được tính từ các mốc thời gian, nên không bao giờ lệch nhau.
 - "Hôm nay" của dữ liệu cố định là 19/07/2016.
-- Lệnh `seed` dùng seed cố định nên luôn ra cùng một bộ 200 bệnh nhân, và không đụng tới tài khoản.
+- Lệnh `seed` dùng seed cố định nên luôn ra cùng một bộ 500 bệnh nhân, và không đụng tới tài khoản.
 
 Xem nhanh bằng dòng lệnh (trong `backend/`):
 

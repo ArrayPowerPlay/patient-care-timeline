@@ -38,6 +38,16 @@ export function formatClock(time: number): string {
   return `${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`
 }
 
+/** Khoảng ngày đang xem: [đầu, cuối), tính bằng mili giây. */
+export type View = [number, number]
+
+/** Đặt một khoảng dài `length` bắt đầu gần `start` nhất mà vẫn nằm trọn trong `full`. */
+export function placeView(start: number, length: number, full: View): View {
+  const size = Math.min(length, full[1] - full[0])
+  const from = Math.min(Math.max(start, full[0]), full[1] - size)
+  return [from, from + size]
+}
+
 export interface Tick {
   time: number
   label: string

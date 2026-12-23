@@ -52,9 +52,9 @@ def test_expired_session_is_rejected(login, db):
 
 
 def test_patients_payload(login):
-    """Trả đủ 200 người; Patient 64 có LOS 1 và sự kiện theo thứ tự thời gian."""
+    """Trả đủ 500 người; Patient 64 có LOS 1 và sự kiện theo thứ tự thời gian."""
     patients = login("lan").get("/api/patients").json()
-    assert len(patients) == 200
+    assert len(patients) == 500
     p64 = next(p for p in patients if p["code"] == "Patient 64")
     assert p64["los"] == 1
     times = [e[2] for e in p64["events"]]
@@ -66,7 +66,7 @@ def test_settings_are_separate_per_account(login):
     lan, hung = login("lan"), login("hung")
     default = hung.get("/api/settings").json()
     assert default["priority"] == "admissions" and default["window_months"] == 5
-    filters = {**default["filters"], "area_id": 2, "ict_days": 90}
+    filters = {**default["filters"], "area_id": 2, "ict_days": 90, "min_admissions": 4}
     assert lan.patch("/api/settings", json={"filters": filters}).status_code == 200
     lan.patch("/api/settings", json={"priority": "los"})
     assert login("lan").get("/api/settings").json() == {
@@ -76,6 +76,17 @@ def test_settings_are_separate_per_account(login):
     }
     assert hung.get("/api/settings").json() == default
     assert lan.patch("/api/settings", json={"window_months": 7}).status_code == 422
+
+
+def test_old_saved_filter_is_converted(login, db):
+    """Tài khoản đã lưu ô tick "Từ 3 lần nhập viện" ở bản cũ thì vẫn lọc từ 3 lần; số 0 bị từ chối."""
+    session = login("lan")
+    session.patch("/api/settings", json={"priority": "los"})
+    with db:
+        db.execute("UPDATE user_settings SET filters = '{\"ict_days\": 60, \"frequent_only\": true}'")
+    filters = session.get("/api/settings").json()["filters"]
+    assert filters["min_admissions"] == 3 and filters["ict_days"] == 60
+    assert session.patch("/api/settings", json={"filters": {"min_admissions": 0}}).status_code == 422
 
 
 def events_of(session, code):

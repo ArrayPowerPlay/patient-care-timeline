@@ -99,26 +99,30 @@ export function buildBrackets(patient: Patient, windowStart: number): Bracket[] 
 /**
  * Dịch các nhãn vừa đủ để không đè nhau mà vẫn gần vị trí mong muốn nhất.
  * `items` phải xếp theo `center` tăng dần; trả về tâm mới của từng nhãn.
+ * `weight` càng lớn thì nhãn càng ít bị đẩy khỏi vị trí mong muốn (mặc định 1).
  */
-export function spreadLabels(items: { center: number; width: number }[], min: number, max: number): number[] {
+export function spreadLabels(items: { center: number; width: number; weight?: number }[], min: number, max: number): number[] {
   interface Cluster {
     members: number[]
     width: number
-    /** Tổng vị trí cạnh trái mong muốn của cụm, tính theo từng thành viên. */
+    weight: number
+    /** Tổng (có trọng số) vị trí cạnh trái mong muốn của cụm, tính theo từng thành viên. */
     wanted: number
   }
   /** Cạnh trái tốt nhất của một cụm, không vượt ra ngoài hai biên. */
-  const left = (c: Cluster) => Math.max(min, Math.min(max - c.width, c.wanted / c.members.length))
+  const left = (c: Cluster) => Math.max(min, Math.min(max - c.width, c.wanted / c.weight))
   const clusters: Cluster[] = []
   items.forEach((item, index) => {
-    let cluster: Cluster = { members: [index], width: item.width, wanted: item.center - item.width / 2 }
+    const weight = item.weight ?? 1
+    let cluster: Cluster = { members: [index], width: item.width, weight, wanted: (item.center - item.width / 2) * weight }
     let previous = clusters.at(-1)
     while (previous && left(previous) + previous.width > left(cluster)) {
       clusters.pop()
       cluster = {
         members: [...previous.members, ...cluster.members],
         width: previous.width + cluster.width,
-        wanted: previous.wanted + cluster.wanted - cluster.members.length * previous.width,
+        weight: previous.weight + cluster.weight,
+        wanted: previous.wanted + cluster.wanted - cluster.weight * previous.width,
       }
       previous = clusters.at(-1)
     }
