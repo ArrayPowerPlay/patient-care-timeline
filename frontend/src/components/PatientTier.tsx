@@ -1,6 +1,7 @@
 // Một tầng của dashboard: thanh tiêu đề xanh, ô số lớn, bảng bệnh nhân và dòng thời gian (bố cục như sách).
 import { useEffect, useRef, useState } from 'react'
 import type { EventType, Priority, WindowMonths } from '../api'
+import { useI18n } from '../i18n'
 import { FREQUENT_ADMISSIONS, groupRows, type Row } from '../lib/patients'
 import { EVENT_STYLE } from '../lib/symbols'
 import { axisTicks, labelPosition, type View } from '../lib/time'
@@ -39,6 +40,7 @@ interface Props {
 /** Vẽ một tầng. Chỉ dựng các dòng đang nằm trong vùng cuộn để vẫn mượt khi có 500 bệnh nhân. */
 export default function PatientTier(props: Props) {
   const { title, rows, priority, windowMonths, view, today, columns, plotWidth, className } = props
+  const { t, tData, lang } = useI18n()
   const bodyRef = useRef<HTMLDivElement>(null)
   const [scroll, setScroll] = useState({ top: 0, height: 800 })
 
@@ -79,16 +81,16 @@ export default function PatientTier(props: Props) {
         </div>
         <div className="table">
           <div className="table-head">
-            <span style={{ width: columns.admissions }}>Số lần nhập viện <span className="nowrap">({windowMonths} tháng)</span></span>
+            <span style={{ width: columns.admissions }}>{t('Số lần nhập viện')} <span className="nowrap">({t('{n} tháng', { n: windowMonths })})</span></span>
             <span style={{ width: columns.los }}>
-              <abbr title="Số ngày đã nằm viện trong đợt này">LOS</abbr>
+              <abbr title={t('Số ngày đã nằm viện trong đợt này')}>LOS</abbr>
             </span>
-            <span style={{ width: columns.name }}>Bệnh nhân</span>
-            {columns.service > 0 && <span style={{ width: columns.service }}>Dịch vụ hiện tại</span>}
+            <span style={{ width: columns.name }}>{t('Bệnh nhân')}</span>
+            {columns.service > 0 && <span style={{ width: columns.service }}>{t('Dịch vụ hiện tại')}</span>}
             <span className="legend">
               {LEGEND.map((type) => (
                 <span key={type}>
-                  <EventSymbol type={type} /> {EVENT_STYLE[type].label}
+                  <EventSymbol type={type} /> {t(EVENT_STYLE[type].label)}
                 </span>
               ))}
             </span>
@@ -102,7 +104,7 @@ export default function PatientTier(props: Props) {
               setScroll({ top: e.currentTarget.scrollTop, height: e.currentTarget.clientHeight })
             }}
           >
-            {rows.length === 0 && <p className="empty">Không có bệnh nhân nào khớp với bộ lọc.</p>}
+            {rows.length === 0 && <p className="empty">{t('Không có bệnh nhân nào khớp với bộ lọc.')}</p>}
             <div className="canvas" style={{ height: rows.length * ROW_HEIGHT }}>
               <div className="plot-frame" style={{ left: plotLeft, width: plotWidth }} />
               {groups
@@ -132,7 +134,7 @@ export default function PatientTier(props: Props) {
                     <button
                       type="button"
                       className="patient"
-                      title="Mở sự kiện mới nhất"
+                      title={t('Mở sự kiện mới nhất')}
                       onClick={() => props.onOpen(patient.events.at(-1)![0])}
                     >
                       {patient.code}
@@ -140,7 +142,7 @@ export default function PatientTier(props: Props) {
                   </span>
                   {columns.service > 0 && (
                     <span className="cell line" style={{ width: columns.service }}>
-                      {patient.service}
+                      {tData(patient.service)}
                     </span>
                   )}
                   <span className="line">
@@ -164,7 +166,7 @@ export default function PatientTier(props: Props) {
             </div>
           </div>
           <svg className="axis" width={plotWidth} height={24} style={{ marginLeft: plotLeft }} aria-hidden="true">
-            {axisTicks(view[0], view[1], today, plotWidth).map((tick) => {
+            {axisTicks(view[0], view[1], today, plotWidth, lang).map((tick) => {
               const x = PLOT_PADDING + (tick.time - view[0]) * scale
               return (
                 <g key={tick.time}>

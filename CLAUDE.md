@@ -10,7 +10,7 @@ Dashboard giúp bác sĩ và nhân viên y tế xem lịch sử chăm sóc, nh�
 ## Nguyên tắc
 - Mỗi bệnh nhân một dòng, mỗi sự kiện một chấm. Không gộp mất sự kiện nào.
 - Chỉ có **4 loại sự kiện**. Không chia nhỏ nhập viện thành cấp cứu/theo lịch hay loại nào khác, kể cả trong dữ liệu và bảng chi tiết.
-- Giao diện tiếng Việt. Không thêm tính năng ngoài phạm vi khi chưa hỏi người dùng.
+- Giao diện tiếng Việt (mặc định) và tiếng Anh, đổi bằng nút EN/VI màu cam. Không thêm tính năng ngoài phạm vi khi chưa hỏi người dùng.
 - Dữ liệu là giả lập, phải ghi rõ trên giao diện (ở cuối trang, không đặt nhãn trên đầu trang). Không dùng logo NHS.
 
 ## Ký hiệu (màu slide 21 + hình slide 22)
@@ -65,6 +65,12 @@ Trượt ra từ bên phải, đồng bộ màu và ký hiệu với dashboard. 
 | ▼ Xuất viện | Số ngày nằm, chẩn đoán ra viện, thuốc, nơi về, lịch hẹn, đã có chăm sóc nối tiếp chưa |
 | ● Thể chất | Nơi khám, thời lượng, sinh hiệu, việc đã làm, ghi chú, lần hẹn tới |
 | ■ Tâm thần | Tại nhà/nội trú, tâm trạng, nhận thức, mức nguy cơ, kế hoạch |
+
+### Ngôn ngữ
+- Dịch cả giao diện, nội dung hồ sơ lẫn thông báo lỗi; họ tên và tên hiển thị giữ nguyên. Cơ sở dữ liệu chỉ lưu tiếng Việt, frontend dịch khi hiển thị.
+- Lựa chọn lưu theo trình duyệt (không theo tài khoản) vì trang đăng nhập cũng cần.
+- Thêm câu chữ mới thì thêm bản tiếng Anh vào `frontend/src/i18n/`: `en-ui.ts` cho giao diện, `en-data.json` cho dữ liệu và lỗi từ backend. TypeScript và pytest sẽ báo nếu thiếu.
+- Ngày tháng cả hai thứ tiếng đều là ngày/tháng/năm.
 
 ### Tài khoản
 - Quản trị viên tạo sẵn ở màn hình `/quan-tri` (hoặc bằng lệnh), không có tự đăng ký. Khi tạo phải nhập mật khẩu hai lần. Mọi tài khoản xem được tất cả bệnh nhân.

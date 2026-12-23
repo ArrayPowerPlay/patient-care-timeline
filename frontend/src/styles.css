@@ -164,11 +164,44 @@ a {
   white-space: nowrap;
 }
 
+/* Nút ngôn ngữ dùng màu cam để không lẫn với nút xanh lá, nút đỏ và màu của các sự kiện. */
+.language {
+  flex: none;
+}
+
+.language .segmented button {
+  height: 26px;
+  padding: 0 8px;
+  border-color: #b04a00;
+  background: #fff1e3;
+  color: #9a4100;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.language .segmented button:hover {
+  background: #ffdcb8;
+}
+
+.language .segmented button[aria-pressed='true'] {
+  border-color: #b04a00;
+  background: #b04a00;
+  color: #fff;
+}
+
+.login .language {
+  align-self: flex-end;
+}
+
+.event-page .language {
+  margin-left: auto;
+}
+
 .account-user {
   display: flex;
   align-items: center;
   gap: 7px;
-  margin-right: 8px;
+  margin: 0 8px;
   font-weight: bold;
 }
 
@@ -783,10 +816,6 @@ footer {
   gap: 18px;
 }
 
-.event-page nav button {
-  margin-left: auto;
-}
-
 .event-page h1 {
   color: var(--green);
   font-size: 22px;
@@ -838,7 +867,7 @@ footer {
 }
 
 .login input,
-.login button {
+.login button.primary {
   height: 36px;
 }
 

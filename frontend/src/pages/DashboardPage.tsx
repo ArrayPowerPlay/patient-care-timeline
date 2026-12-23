@@ -10,11 +10,15 @@ import Overview, { CLICK_DAYS } from '../components/Overview'
 import PatientTier, { type Columns } from '../components/PatientTier'
 import Segmented from '../components/Segmented'
 import type { DayTarget } from '../components/TimelineRow'
+import { useI18n, type Params, type UiKey } from '../i18n'
 import { DEFAULT_FILTERS, filterPatients, sortRows, splitTiers } from '../lib/patients'
 import { DAY, dayOf, formatDate, formatDayMonth, monthsBefore, parseTime, placeView, type View } from '../lib/time'
 
 const POPUP_DELAY = 180
 const MAX_ADMISSIONS = 99
+
+/** Câu thông báo chưa dịch, để đổi ngôn ngữ thì thông báo đang hiện cũng đổi theo. */
+type Message = [text: UiKey, params?: Params]
 
 interface Data {
   meta: Meta
@@ -24,6 +28,7 @@ interface Data {
 
 /** Tải mọi thứ cần cho dashboard rồi mới hiện. */
 export default function DashboardPage() {
+  const { t, tData } = useI18n()
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState('')
   useEffect(() => {
@@ -32,8 +37,8 @@ export default function DashboardPage() {
       (e) => setError(errorMessage(e)),
     )
   }, [])
-  if (error) return <p className="page-message">{error}</p>
-  if (!data) return <p className="page-message">Đang tải dữ liệu bệnh nhân…</p>
+  if (error) return <p className="page-message">{tData(error)}</p>
+  if (!data) return <p className="page-message">{t('Đang tải dữ liệu bệnh nhân…')}</p>
   return <Dashboard {...data} />
 }
 
@@ -63,13 +68,14 @@ function useWidth() {
 /** Dashboard khi đã có dữ liệu. */
 function Dashboard({ meta, patients, settings }: Data) {
   const { user } = useAuth()
+  const { t, tData } = useI18n()
   const [filters, setFilters] = useState<Filters>(settings.filters)
   const [priority, setPriority] = useState<Priority>(settings.priority)
   const [months, setMonths] = useState<WindowMonths>(settings.window_months)
   const [zoom, setZoom] = useState<View | null>(null)
   const [selected, setSelected] = useState<number | null>(null)
   const [popup, setPopup] = useState<DayTarget | null>(null)
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState<Message | null>(null)
   const [containerRef, width] = useWidth()
   const [scrollbar] = useState(scrollbarWidth)
   const closeTimer = useRef(0)
@@ -103,16 +109,16 @@ function Dashboard({ meta, patients, settings }: Data) {
   const plotWidth = Math.max(260, width - labelsWidth - scrollbar)
 
   /** Lưu một phần cài đặt vào tài khoản và báo kết quả. */
-  const save = (patch: Partial<Settings>, success: string) =>
+  const save = (patch: Partial<Settings>, success: Message | null) =>
     api.saveSettings(patch).then(
       () => setMessage(success),
-      (e) => setMessage(`Chưa lưu được: ${errorMessage(e)}`),
+      (e) => setMessage(['Chưa lưu được: {error}', { error: tData(errorMessage(e)) }]),
     )
 
   /** Đổi bộ lọc và xoá thông báo cũ. */
   const changeFilters = (next: Filters) => {
     setFilters(next)
-    setMessage('')
+    setMessage(null)
   }
 
   const cancelClose = useCallback(() => window.clearTimeout(closeTimer.current), [])
@@ -162,68 +168,67 @@ function Dashboard({ meta, patients, settings }: Data) {
     onHover: handleHover,
     onOpen: open,
   }
-  const days = filters.admitted_within
-  const known = `Bệnh nhân ICT đang theo dõi (được chăm sóc trong ${filters.ict_days} ngày qua)`
+  const periods = { care: filters.ict_days, n: filters.admitted_within }
 
   return (
     <div className="dashboard" style={{ '--callout': `${callout}px` } as React.CSSProperties}>
       <div className="main">
-        <Header title="Công cụ lập kế hoạch chăm sóc hằng ngày - Bệnh nhân ICT đang theo dõi" />
+        <Header title={t('Công cụ lập kế hoạch chăm sóc hằng ngày - Bệnh nhân ICT đang theo dõi')} />
         <FilterBar
           meta={meta}
           filters={filters}
-          message={message}
+          message={message ? t(...message) : ''}
           onChange={changeFilters}
-          onSave={() => save({ filters }, `Đã lưu bộ lọc cho tài khoản ${user.display_name}`)}
+          onSave={() => save({ filters }, ['Đã lưu bộ lọc cho tài khoản {name}', { name: user.display_name }])}
           onReset={() => {
             setFilters(DEFAULT_FILTERS)
-            setMessage('Đã đưa bộ lọc về ban đầu')
+            setMessage(['Đã đưa bộ lọc về ban đầu'])
           }}
         />
         <div ref={containerRef} className="content">
           {width > 0 && (
             <>
-              <section className="time-controls" aria-label="Khung thời gian">
+              <section className="time-controls" aria-label={t('Khung thời gian')}>
                 <div className="controls" style={{ width: labelsWidth }}>
                   <div>
-                    <span>Khung thời gian</span>
+                    <span>{t('Khung thời gian')}</span>
                     <Segmented
-                      label="Khung thời gian"
+                      label={t('Khung thời gian')}
                       options={[
-                        { value: 5, label: '5 tháng' },
-                        { value: 12, label: '12 tháng' },
+                        { value: 5, label: t('{n} tháng', { n: 5 }) },
+                        { value: 12, label: t('{n} tháng', { n: 12 }) },
                       ]}
                       value={months}
                       onChange={(value: WindowMonths) => {
                         setMonths(value)
                         setZoom(null)
-                        void save({ window_months: value }, '')
+                        void save({ window_months: value }, null)
                       }}
                     />
                   </div>
                   <div>
-                    <span>Ưu tiên theo</span>
+                    <span>{t('Ưu tiên theo')}</span>
                     <Segmented
-                      label="Ưu tiên theo"
+                      label={t('Ưu tiên theo')}
                       options={[
-                        { value: 'admissions', label: 'Số lần nhập viện' },
+                        { value: 'admissions', label: t('Số lần nhập viện') },
                         { value: 'los', label: 'LOS' },
                       ]}
                       value={priority}
                       onChange={(value: Priority) => {
                         setPriority(value)
-                        void save({ priority: value }, '')
+                        void save({ priority: value }, null)
                       }}
                     />
                   </div>
                   <label>
-                    <span>Số lần nhập viện từ</span>
+                    <span>{t('Số lần nhập viện từ')}</span>
                     <input
                       type="number"
                       min={1}
                       max={MAX_ADMISSIONS}
-                      placeholder="Tất cả"
-                      title="Chỉ hiện bệnh nhân nhập viện từ bấy nhiêu lần trở lên trong khung thời gian đang chọn. Bỏ trống để hiện tất cả."
+                      placeholder={t('Tất cả')}
+                      title={t('Chỉ hiện bệnh nhân nhập viện từ bấy nhiêu lần trở lên trong khung thời gian đang chọn. Bỏ trống để hiện tất cả.')}
                       value={filters.min_admissions ?? ''}
                       onChange={(e) => {
                         const count = Math.min(Math.trunc(Number(e.target.value)), MAX_ADMISSIONS)
@@ -236,24 +241,27 @@ function Dashboard({ meta, patients, settings }: Data) {
                   <div className="view-label">
                     {zoom ? (
                       <>
-                        <button type="button" aria-label="Xem đoạn cũ hơn" disabled={view[0] <= full[0]} onClick={() => shift(-1)}>
-                          ◀{!shortLabel && ' Cũ hơn'}
+                        <button type="button" aria-label={t('Xem đoạn cũ hơn')} disabled={view[0] <= full[0]} onClick={() => shift(-1)}>
+                          ◀{!shortLabel && ` ${t('Cũ hơn')}`}
                         </button>
                         <strong>
                           {formatDayMonth(view[0])} – {formatDate(view[1] - DAY)}
                         </strong>
-                        <button type="button" aria-label="Xem đoạn mới hơn" disabled={view[1] >= full[1]} onClick={() => shift(1)}>
-                          {!shortLabel && 'Mới hơn '}▶
+                        <button type="button" aria-label={t('Xem đoạn mới hơn')} disabled={view[1] >= full[1]} onClick={() => shift(1)}>
+                          {!shortLabel && `${t('Mới hơn')} `}▶
                         </button>
                         <button type="button" onClick={() => setZoom(null)}>
-                          Xem lại cả {months} tháng
+                          {t('Xem lại cả {n} tháng', { n: months })}
                         </button>
                       </>
                     ) : (
                       <>
-                        <strong>Tổng quan {months} tháng</strong>
+                        <strong>{t('Tổng quan {n} tháng', { n: months })}</strong>
                         <em>
-                          ⟷ Kéo ngang trên dải để phóng to{!shortLabel && ` đoạn bất kỳ, hoặc bấm một chỗ để xem ${CLICK_DAYS} ngày quanh đó`}
+                          ⟷{' '}
+                          {shortLabel
+                            ? t('Kéo ngang trên dải để phóng to')
+                            : t('Kéo ngang trên dải để phóng to đoạn bất kỳ, hoặc bấm một chỗ để xem {n} ngày quanh đó', { n: CLICK_DAYS })}
                         </em>
                       </>
                     )}
@@ -268,17 +276,17 @@ function Dashboard({ meta, patients, settings }: Data) {
                   />
                 </div>
               </section>
-              <PatientTier {...tier} className="tier-top" rows={top} title={`${known}; nhập viện trong ${days} ngày qua`} />
-              <PatientTier {...tier} className="tier-bottom" rows={bottom} title={`${known} hiện đang nằm viện (nhập viện cách đây hơn ${days} ngày)`} />
+              <PatientTier {...tier} className="tier-top" rows={top} title={t('Bệnh nhân ICT đang theo dõi (được chăm sóc trong {care} ngày qua); nhập viện trong {n} ngày qua', periods)} />
+              <PatientTier {...tier} className="tier-bottom" rows={bottom} title={t('Bệnh nhân ICT đang theo dõi (được chăm sóc trong {care} ngày qua) hiện đang nằm viện (nhập viện cách đây hơn {n} ngày)', periods)} />
             </>
           )}
         </div>
         <footer>
-          <span>* Chỉ tính những lần nằm trong khung {months} tháng đang chọn (từ {formatDate(windowStart)}).</span>
+          <span>{t('* Chỉ tính những lần nằm trong khung {n} tháng đang chọn (từ {date}).', { n: months, date: formatDate(windowStart) })}</span>
           <span>
-            <b className="frequent">0</b>: về nhà nhưng không có lần chăm sóc nào.
+            <b className="frequent">0</b>: {t('về nhà nhưng không có lần chăm sóc nào.')}
           </span>
-          <span>Dữ liệu giả lập, tính đến {formatDate(today)}.</span>
+          <span>{t('Dữ liệu giả lập, tính đến {date}.', { date: formatDate(today) })}</span>
         </footer>
       </div>
       {selected !== null && (

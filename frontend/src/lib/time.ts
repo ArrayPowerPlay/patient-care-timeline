@@ -1,4 +1,5 @@
 // Xử lý ngày giờ. Mọi thời điểm được coi là UTC để không phụ thuộc múi giờ của máy người xem.
+import type { Lang } from '../i18n'
 
 export const DAY = 86_400_000
 
@@ -53,19 +54,26 @@ export interface Tick {
   label: string
 }
 
+const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** Nhãn tháng trên trục: "T7/16", hoặc "Jul ’16" trong tiếng Anh. */
+function monthLabel(date: Date, lang: Lang): string {
+  const year = String(date.getUTCFullYear()).slice(2)
+  return lang === 'en' ? `${MONTHS_EN[date.getUTCMonth()]} ’${year}` : `T${date.getUTCMonth() + 1}/${year}`
+}
+
 /** Vạch chia trục: theo tháng khi xem dài, theo ngày (lùi từ hôm nay) khi phóng to. */
-export function axisTicks(start: number, end: number, today: number, width: number): Tick[] {
+export function axisTicks(start: number, end: number, today: number, width: number, lang: Lang = 'vi'): Tick[] {
   const ticks: Tick[] = []
   const days = (end - start) / DAY
   if (days > 75) {
     // Chỗ hẹp thì ghi cách 2, 3 hoặc 6 tháng một lần để nhãn không đè nhau; luôn giữ tháng gần nhất.
-    const every = [1, 2, 3].find((n) => (width / days) * 30 * n >= 46) ?? 6
+    const every = [1, 2, 3].find((n) => (width / days) * 30 * n >= (lang === 'en' ? 52 : 46)) ?? 6
     const latest = new Date(end)
     for (let i = 0; ; i += every) {
       const time = Date.UTC(latest.getUTCFullYear(), latest.getUTCMonth() - i, 1)
       if (time < start) return ticks
-      const date = new Date(time)
-      ticks.unshift({ time, label: `T${date.getUTCMonth() + 1}/${String(date.getUTCFullYear()).slice(2)}` })
+      ticks.unshift({ time, label: monthLabel(new Date(time), lang) })
     }
   }
   const step = [1, 2, 7, 14].find((n) => (width / days) * n >= 52) ?? 28
@@ -77,5 +85,5 @@ export function axisTicks(start: number, end: number, today: number, width: numb
 
 /** Kéo nhãn ở sát mép vào trong một chút để không bị cắt chữ; vạch chia vẫn ở đúng ngày. */
 export function labelPosition(x: number, width: number): number {
-  return Math.min(Math.max(x, 18), width - 18)
+  return Math.min(Math.max(x, 21), width - 21)
 }

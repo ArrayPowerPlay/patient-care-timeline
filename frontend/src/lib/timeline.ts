@@ -80,7 +80,9 @@ export interface Bracket {
   id: number
   startDay: number
   endDay: number
-  label: string
+  /** Thời gian nằm viện: số ngày, hoặc số giờ khi ra viện cùng ngày. */
+  length: number
+  unit: 'day' | 'hour'
 }
 
 /** Ngoặc cho các đợt có đủ ngày vào và ra. Ra viện cùng ngày thì ghi số giờ. */
@@ -91,8 +93,8 @@ export function buildBrackets(patient: Patient, windowStart: number): Bracket[] 
     const end = parseTime(stay.discharged_at)
     if (end < windowStart) return []
     const days = (dayOf(end) - dayOf(start)) / DAY
-    const label = days > 0 ? `${days} ngày` : `${Math.max(1, Math.round((end - start) / 3_600_000))} giờ`
-    return [{ id: stay.id, startDay: dayOf(start), endDay: dayOf(end), label }]
+    const length = days || Math.max(1, Math.round((end - start) / 3_600_000))
+    return [{ id: stay.id, startDay: dayOf(start), endDay: dayOf(end), length, unit: days ? 'day' : 'hour' }]
   })
 }
 

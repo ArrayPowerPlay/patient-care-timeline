@@ -9,13 +9,16 @@ Dashboard giúp bác sĩ và nhân viên y tế xem lịch sử chăm sóc, nh�
 
 ## Có gì
 
-- Mỗi bệnh nhân một dòng, mỗi sự kiện một chấm: ▲ nhập viện, ▼ xuất viện, ● chăm sóc thể chất, ■ chăm sóc tâm thần.
+- Mỗi bệnh nhân một dòng, mỗi sự kiện một chấm: <img src="docs/icons/nhap-vien.svg" width="14" height="14" alt="▲"> nhập viện, <img src="docs/icons/xuat-vien.svg" width="14" height="14" alt="▼"> xuất viện, <img src="docs/icons/the-chat.svg" width="14" height="14" alt="●"> chăm sóc thể chất, <img src="docs/icons/tam-than.svg" width="14" height="14" alt="■"> chăm sóc tâm thần.
 - Hai tầng với ô số lớn: người mới nhập viện, và người nhập trước đó còn đang nằm.
 - Ngoặc ghi số ngày nằm viện, số lần chăm sóc ở từng giai đoạn, số `0` đỏ khi về nhà mà không được chăm sóc.
 - Khung 5 hoặc 12 tháng, kéo ngang trên dải tổng quan để phóng to đoạn bất kỳ, kể cả lịch sử cũ.
 - Bộ lọc, cột ưu tiên và khung thời gian lưu riêng theo tài khoản.
 - Bấm một chấm để mở bảng chi tiết; có trang riêng để in.
+- Nút **EN / VI** đổi toàn bộ giao diện và nội dung hồ sơ sang tiếng Anh hoặc tiếng Việt, có cả ở trang đăng nhập.
 - Màn hình quản trị tài khoản.
+
+![Dashboard tiếng Anh](docs/dashboard-en.png)
 
 ![Bảng chi tiết](docs/chi-tiet.png)
 
@@ -146,7 +149,7 @@ erDiagram
     }
 ```
 
-- Mỗi đợt nằm viện (`admissions`) sinh ra một sự kiện ▲ và, nếu có ngày ra, một sự kiện ▼.
+- Mỗi đợt nằm viện (`admissions`) sinh ra một sự kiện <img src="docs/icons/nhap-vien.svg" width="14" height="14" alt="▲"> và, nếu có ngày ra, một sự kiện <img src="docs/icons/xuat-vien.svg" width="14" height="14" alt="▼">.
 - LOS, số lần nhập viện, số ngày từ lần ra viện trước, chăm sóc nối tiếp **không lưu** trong bảng mà được tính từ các mốc thời gian, nên không bao giờ lệch nhau.
 - "Hôm nay" của dữ liệu cố định là 19/07/2016.
 - Lệnh `seed` dùng seed cố định nên luôn ra cùng một bộ 500 bệnh nhân, và không đụng tới tài khoản.
@@ -171,6 +174,7 @@ cd frontend && npx playwright install chromium && npm run build && npm run test:
 backend/app/        API FastAPI, bảng SQLite (schema.sql), dòng lệnh (cli.py)
 backend/app/seed/   danh mục bệnh và bộ sinh bệnh nhân
 frontend/src/lib/   phép tính thuần: thời gian, lọc, giai đoạn, xếp nhãn
+frontend/src/i18n/  bản tiếng Anh của giao diện (en-ui.ts) và của dữ liệu (en-data.json)
 frontend/src/components, pages   giao diện React, vẽ bằng SVG và D3
 frontend/e2e/       kiểm thử Playwright
 ```

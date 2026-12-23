@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { ApiError, api, errorMessage, setUnauthorizedHandler, type User } from './api'
 import { AuthContext } from './auth'
+import { useI18n } from './i18n'
 import AdminPage from './pages/AdminPage'
 import DashboardPage from './pages/DashboardPage'
 import EventPage from './pages/EventPage'
@@ -10,6 +11,7 @@ import LoginPage from './pages/LoginPage'
 
 /** Hiện trang đăng nhập khi chưa có phiên; giữ nguyên URL để đăng nhập xong mở đúng trang đang cần. */
 export default function App() {
+  const { t, tData } = useI18n()
   // undefined: đang kiểm tra; null: chưa đăng nhập
   const [user, setUser] = useState<User | null | undefined>(undefined)
   const [failure, setFailure] = useState('')
@@ -31,8 +33,8 @@ export default function App() {
     [user],
   )
 
-  if (failure) return <p className="page-message">{failure}</p>
-  if (user === undefined) return <p className="page-message">Đang tải…</p>
+  if (failure) return <p className="page-message">{tData(failure)}</p>
+  if (user === undefined) return <p className="page-message">{t('Đang tải…')}</p>
   if (!auth) return <LoginPage onLogin={setUser} />
   return (
     <AuthContext.Provider value={auth}>

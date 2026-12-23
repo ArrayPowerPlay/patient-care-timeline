@@ -2,7 +2,7 @@
 import { defineConfig } from '@playwright/test'
 
 const PORT = 8123
-const users = ['luu-loc', 'uu-tien', 'su-kien', 'quan-tri', 'cham']
+const users = ['luu-loc', 'uu-tien', 'su-kien', 'quan-tri', 'cham', 'ngon-ngu']
 const cli = 'uv run python -m app.cli'
 
 export default defineConfig({

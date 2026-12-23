@@ -4,6 +4,7 @@ import { scaleLinear } from 'd3-scale'
 import { pointer, select } from 'd3-selection'
 import { memo, useEffect, useMemo, useRef } from 'react'
 import type { EventType } from '../api'
+import { useI18n } from '../i18n'
 import type { Row } from '../lib/patients'
 import { EVENT_STYLE } from '../lib/symbols'
 import { DAY, axisTicks, dayOf, labelPosition, parseTime, placeView, type View } from '../lib/time'
@@ -56,6 +57,7 @@ function pointerX(event: MouseEvent | TouchEvent, node: SVGGElement): number {
  * ra ngoài khung để chuyển sang đoạn khác.
  */
 export default function Overview({ rows, full, view, today, width, onChange }: Props) {
+  const { t, lang } = useI18n()
   const ref = useRef<SVGGElement>(null)
   const brushRef = useRef<BrushBehavior<unknown>>(null)
   const latest = useRef({ onChange, view })
@@ -115,11 +117,11 @@ export default function Overview({ rows, full, view, today, width, onChange }: P
   }, [view, x, zoomed])
 
   return (
-    <svg className="overview" width={width} height={HEIGHT + AXIS} role="img" aria-label="Dải tổng quan, kéo ngang để chọn đoạn phóng to">
+    <svg className="overview" width={width} height={HEIGHT + AXIS} role="img" aria-label={t('Dải tổng quan, kéo ngang để chọn đoạn phóng to')}>
       <rect className={zoomed ? 'overview-frame' : 'overview-frame overview-frame-full'} x={0.5} y={0.5} width={width - 1} height={HEIGHT - 1} />
       <Dots rows={rows} full={full} width={width} />
       <g ref={ref} className="brush" />
-      {axisTicks(full[0], full[1], today, width).map((tick) => (
+      {axisTicks(full[0], full[1], today, width, lang).map((tick) => (
         <text key={tick.time} x={labelPosition(x(tick.time), width)} y={HEIGHT + 15} textAnchor="middle">
           {tick.label}
         </text>

@@ -1,7 +1,8 @@
 // Hình, màu và tên của 4 loại sự kiện, dùng chung cho mọi nơi trong giao diện.
 import type { EventType } from '../api'
+import type { UiKey } from '../i18n'
 
-export const EVENT_STYLE: Record<EventType, { label: string; color: string }> = {
+export const EVENT_STYLE: Record<EventType, { label: UiKey; color: string }> = {
   admission: { label: 'Nhập viện', color: '#CC3311' },
   discharge: { label: 'Xuất viện', color: '#6699CC' },
   physical: { label: 'Chăm sóc thể chất', color: '#AADDF5' },

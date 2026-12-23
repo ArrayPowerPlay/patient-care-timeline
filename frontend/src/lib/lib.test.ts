@@ -1,6 +1,7 @@
 // Test các phép tính của dashboard: thời gian, lọc, sắp xếp, giai đoạn, ngoặc, xếp nhãn.
 import { describe, expect, it } from 'vitest'
 import type { EventTuple, Patient, Stay } from '../api'
+import { createTranslator } from '../i18n'
 import { DEFAULT_FILTERS, countAdmissions, filterPatients, groupRows, sortRows, splitTiers } from './patients'
 import { DAY, axisTicks, dayOf, monthsBefore, parseTime, placeView } from './time'
 import { buildBrackets, buildStages, groupByDay, hasCount, nearestDay, spreadLabels } from './timeline'
@@ -46,6 +47,7 @@ describe('thời gian', () => {
   })
   it('trục chia theo tháng, và theo ngày khi phóng to', () => {
     expect(axisTicks(FIVE, TODAY + DAY, TODAY, 900).map((t) => t.label)).toEqual(['T3/16', 'T4/16', 'T5/16', 'T6/16', 'T7/16'])
+    expect(axisTicks(FIVE, TODAY + DAY, TODAY, 900, 'en').map((t) => t.label)[0]).toBe('Mar ’16')
     expect(axisTicks(TWELVE, TODAY + DAY, TODAY, 370).map((t) => t.label)).toEqual(['T9/15', 'T11/15', 'T1/16', 'T3/16', 'T5/16', 'T7/16'])
     expect(axisTicks(TODAY - 29 * DAY, TODAY + DAY, TODAY, 300).map((t) => t.label)).toEqual(['21/06', '28/06', '05/07', '12/07', '19/07'])
   })
@@ -101,7 +103,7 @@ describe('giai đoạn và ngoặc', () => {
   })
   it('ghi số ngày, hoặc số giờ khi nhập và xuất cùng ngày', () => {
     const p = patient(1, [['2016-04-13T18:20', '2016-05-04T11:00'], ['2016-06-01T08:00', '2016-06-01T14:10'], current])
-    expect(buildBrackets(p, FIVE).map((b) => b.label)).toEqual(['21 ngày', '6 giờ'])
+    expect(buildBrackets(p, FIVE).map((b) => [b.length, b.unit])).toEqual([[21, 'day'], [6, 'hour']])
   })
 })
 
@@ -126,5 +128,20 @@ describe('chấm và nhãn', () => {
     const [light, heavy] = spreadLabels([{ center: 100, width: 30 }, { center: 110, width: 30, weight: 9 }], 0, 300)
     expect(heavy - light).toBe(30)
     expect(heavy).toBeCloseTo(112)
+  })
+})
+
+describe('dịch Việt/Anh', () => {
+  const vi = createTranslator('vi')
+  const en = createTranslator('en')
+  it('điền giá trị, chia số nhiều tiếng Anh, tiếng Việt giữ nguyên', () => {
+    expect([en.t('{n} ngày', { n: 1 }), en.t('{n} ngày', { n: 7 }), vi.t('{n} ngày', { n: 1 })]).toEqual(['1 day', '7 days', '1 ngày'])
+    expect(en.t('Đã tạo tài khoản {name}.', { name: 'lan' })).toBe('Account lan created.')
+  })
+  it('dịch dữ liệu và chức danh, chữ lạ thì giữ nguyên', () => {
+    expect([en.tData('Trầm cảm'), en.tData('Penicillin'), vi.tData('Trầm cảm')]).toEqual(['Depression', 'Penicillin', 'Trầm cảm'])
+    expect(en.tStaff('BS. Tâm thần Lê Thu Hà')).toBe('Dr. Lê Thu Hà (Psychiatry)')
+    expect(en.tStaff('ĐD. Lê Thu Hà')).toBe('Nurse Lê Thu Hà')
+    expect(vi.tStaff('ĐD. Lê Thu Hà')).toBe('ĐD. Lê Thu Hà')
   })
 })

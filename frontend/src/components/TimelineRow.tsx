@@ -1,6 +1,7 @@
 // Dòng thời gian của một bệnh nhân: chấm sự kiện, ngoặc nằm viện, số lần chăm sóc từng giai đoạn.
 import { Fragment, memo, useMemo, useState, type PointerEvent } from 'react'
 import type { EventType, Patient } from '../api'
+import { useI18n } from '../i18n'
 import { EVENT_STYLE, symbolPath } from '../lib/symbols'
 import { DAY, dayOf, type View } from '../lib/time'
 import { DRAW_ORDER, buildBrackets, buildStages, groupByDay, hasCount, nearestDay, spreadLabels, type DayGroup, type Stage } from '../lib/timeline'
@@ -105,6 +106,7 @@ function badgeBaseline(type: EventType): number {
 
 /** Vẽ một dòng. Chuột hay ngón tay luôn bắt vào ngày có chấm gần nhất. */
 export default memo(function TimelineRow({ patient, windowStart, now, view, width, selectedEvent, onHover, onOpen }: Props) {
+  const { t } = useI18n()
   const [hoveredDay, setHoveredDay] = useState<number | null>(null)
   const days = useMemo(() => groupByDay(patient.events, windowStart), [patient, windowStart])
   const stages = useMemo(() => buildStages(patient, windowStart, now).filter(hasCount), [patient, windowStart, now])
@@ -140,12 +142,13 @@ export default memo(function TimelineRow({ patient, windowStart, now, view, widt
   const stays = brackets
     .filter((b) => b.endDay >= from && b.startDay < to)
     .map((bracket) => {
+      const label = t(bracket.unit === 'day' ? '{n} ngày' : '{n} giờ', { n: bracket.length })
       const cutLeft = bracket.startDay < from
       const cutRight = bracket.endDay >= to
       let left = edge(bracket.startDay)
       let right = edge(bracket.endDay)
       if (right - left < 6) [left, right] = [left - 3, right + 3]
-      return { bracket, cutLeft, cutRight, left, right, center: (left + right) / 2, width: bracket.label.length * 5.9 + 6 }
+      return { bracket, label, cutLeft, cutRight, left, right, center: (left + right) / 2, width: label.length * 5.9 + 6 }
     })
   const stayCenters = spreadLabels(stays, 0, width)
 
@@ -220,15 +223,15 @@ export default memo(function TimelineRow({ patient, windowStart, now, view, widt
       }}
       onClick={(event) => handleClick(event as unknown as PointerEvent<SVGSVGElement>)}
       role="img"
-      aria-label={`Dòng thời gian của ${patient.code}`}
+      aria-label={t('Dòng thời gian của {code}', { code: patient.code })}
     >
-      {stays.map(({ bracket, cutLeft, cutRight, left, right }, index) => (
+      {stays.map(({ bracket, label, cutLeft, cutRight, left, right }, index) => (
         <g key={bracket.id} className="bracket">
           <path
             d={`M${left} ${cutLeft ? BRACKET_Y + 4 : BRACKET_Y}V${BRACKET_Y + 4}H${right}${cutRight ? '' : `V${BRACKET_Y}`}`}
           />
           <text x={stayCenters[index]} y={BRACKET_TEXT_Y} textAnchor="middle">
-            {bracket.label}
+            {label}
           </text>
         </g>
       ))}

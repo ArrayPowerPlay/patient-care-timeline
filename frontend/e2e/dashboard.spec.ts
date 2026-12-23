@@ -45,9 +45,9 @@ async function dragOverview(page: Page, a: number, b: number) {
 }
 
 /** Phóng to phần cuối của khung thời gian. */
-async function zoomToEnd(page: Page) {
+async function zoomToEnd(page: Page, reset = 'Xem lại cả') {
   await dragOverview(page, 0.8, 0.998)
-  await expect(page.getByRole('button', { name: 'Xem lại cả' })).toBeVisible()
+  await expect(page.getByRole('button', { name: reset })).toBeVisible()
 }
 
 /** Tâm của số nằm trong ký hiệu cuối cùng của dòng. */
@@ -189,6 +189,72 @@ test('mọi nút đều đọc được, kể cả khi rê chuột, khi đang ch
   await checkAll()
 })
 
+/** Các đoạn chữ, tooltip và nhãn còn dấu tiếng Việt trên trang, trừ họ tên và tên riêng phòng khám. */
+function vietnameseLeft(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const found: string[] = []
+    const vietnamese = /[À-ỹ]/
+    const names = /^(Dr\.|Nurse) |Clinic$|^VI$|Ngôn ngữ/
+    for (const el of document.querySelectorAll('body *:not(script)')) {
+      const texts = [...el.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent!.trim())
+      for (const name of ['title', 'aria-label', 'placeholder']) texts.push(el.getAttribute(name) ?? '')
+      found.push(...texts.filter((text) => vietnamese.test(text) && !names.test(text)))
+    }
+    return found
+  })
+}
+
+test('nút EN/VI dịch hết mọi trang, được nhớ, và giữ nguyên phần đang xem', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'EN', exact: true }).click()
+  expect(await vietnameseLeft(page)).toEqual([])
+  await page.getByLabel('Username').fill('ngon-ngu')
+  await page.getByLabel('Password').fill('sai-mat-khau')
+  await page.getByRole('button', { name: 'Log in' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Incorrect username or password.')
+  await page.getByLabel('Password').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Log in' }).click()
+  await expect(page.locator('.timeline').first()).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await page.getByRole('button', { name: 'Save as default' }).click()
+  await expect(page.getByText('Filters saved for')).toBeVisible()
+  expect(await vietnameseLeft(page)).toEqual([])
+
+  // Đủ bốn loại sự kiện trong bảng chi tiết, mở qua lịch sử của một người có cả ● và ■.
+  await findRow(page, '.tier-bottom', 'Patient 95')
+  await page.getByRole('button', { name: 'Patient 95', exact: true }).click()
+  const seen = new Set<string>()
+  for (let i = 0; i < 60 && seen.size < 4; i++) {
+    const title = page.locator('.event-title h2')
+    await expect(title).toBeVisible()
+    seen.add((await title.textContent())!)
+    expect(await vietnameseLeft(page)).toEqual([])
+    const shown = await page.locator('.event-title p').textContent()
+    await page.getByRole('button', { name: 'Previous event' }).click()
+    await expect(page.locator('.event-title p')).not.toHaveText(shown!)
+  }
+  expect([...seen].sort()).toEqual(['Admission', 'Discharge', 'Mental health care', 'Physical care'])
+
+  // Đổi về tiếng Việt khi đang phóng to và mở bảng: vẫn phóng to, vẫn mở bảng.
+  await zoomToEnd(page, 'Show all')
+  await page.getByRole('button', { name: 'VI', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Xem lại cả 5 tháng' })).toBeVisible()
+  await expect(page.getByRole('complementary', { name: 'Chi tiết sự kiện' })).toBeVisible()
+  await page.getByRole('button', { name: 'EN', exact: true }).click()
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible()
+})
+
+test('trang quản trị tiếng Anh không còn chữ tiếng Việt', async ({ page }) => {
+  await openDashboard(page, 'quan-tri')
+  await page.getByRole('button', { name: 'EN', exact: true }).click()
+  await page.getByRole('link', { name: 'Admin' }).click()
+  await expect(page.locator('.admin table')).toBeVisible()
+  await page.getByRole('button', { name: 'Reset password' }).first().click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  expect(await vietnameseLeft(page)).toEqual([])
+})
+
 test('ba bệnh nhân theo slide có đúng ngoặc và số lần chăm sóc', async ({ page }) => {
   await openDashboard(page, 'cham')
   const expected = {
@@ -308,17 +374,19 @@ async function layoutProblems(page: Page): Promise<string[]> {
 
 for (const [width, height] of [[1600, 1000], [1366, 768], [1024, 1366]] as const) {
   for (const panelOpen of [false, true]) {
-    for (const months of ['5 tháng', '12 tháng']) {
+    for (const months of ['5 tháng', '12 tháng', '12 months']) {
       test(`nhãn không bị cắt hay đè nhau ở ${width}x${height}, ${months}${panelOpen ? ', mở bảng chi tiết' : ''}`, async ({ page }) => {
         await page.setViewportSize({ width, height })
         await openDashboard(page, 'cham')
+        const english = months === '12 months'
+        if (english) await page.getByRole('button', { name: 'EN', exact: true }).click()
         await page.getByRole('button', { name: months, exact: true }).click()
         if (panelOpen) {
           await page.locator('.tier-top .patient').first().click()
           await expect(page.locator('.event-title')).toBeVisible()
         }
         expect(await layoutProblems(page)).toEqual([])
-        await zoomToEnd(page)
+        await zoomToEnd(page, english ? 'Show all' : undefined)
         expect(await layoutProblems(page), 'phóng to').toEqual([])
       })
     }
