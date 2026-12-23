@@ -12,7 +12,9 @@ Dashboard giúp bác sĩ và nhân viên y tế xem lịch sử chăm sóc, nh�
 - Mỗi bệnh nhân một dòng, mỗi sự kiện một chấm: <img src="docs/icons/nhap-vien.svg" width="14" height="14" alt="▲"> nhập viện, <img src="docs/icons/xuat-vien.svg" width="14" height="14" alt="▼"> xuất viện, <img src="docs/icons/the-chat.svg" width="14" height="14" alt="●"> chăm sóc thể chất, <img src="docs/icons/tam-than.svg" width="14" height="14" alt="■"> chăm sóc tâm thần.
 - Hai tầng với ô số lớn: người mới nhập viện, và người nhập trước đó còn đang nằm.
 - Ngoặc ghi số ngày nằm viện, số lần chăm sóc ở từng giai đoạn, số `0` đỏ khi về nhà mà không được chăm sóc.
+- Ngày có nhiều sự kiện thì ký hiệu to hơn và ghi số bên trong; rê chuột vào để xem từng giờ.
 - Khung 5 hoặc 12 tháng, kéo ngang trên dải tổng quan để phóng to đoạn bất kỳ, kể cả lịch sử cũ.
+- Lọc theo khu vực, nhóm, phòng khám, bệnh viện, thời gian và số lần nhập viện; xếp ưu tiên theo số lần nhập viện hoặc LOS (số ngày đang nằm viện).
 - Bộ lọc, cột ưu tiên và khung thời gian lưu riêng theo tài khoản.
 - Bấm một chấm để mở bảng chi tiết; có trang riêng để in.
 - Nút **EN / VI** đổi toàn bộ giao diện và nội dung hồ sơ sang tiếng Anh hoặc tiếng Việt, có cả ở trang đăng nhập.
@@ -43,11 +45,13 @@ cd ../backend
 uv run uvicorn app.main:app --port 8000
 ```
 
+Những lần sau chỉ cần làm bước 3. Khi vừa tải bản mới về (`git pull`) thì chạy lại `uv sync`, lệnh `seed` và bước 2 trước; tài khoản đã tạo vẫn giữ nguyên.
+
 Khi sửa giao diện, chạy thêm `npm run dev` trong `frontend/` và mở http://localhost:5173 để thấy thay đổi ngay.
 
 ### Tài khoản
 
-Không có tự đăng ký. Quản trị viên đăng nhập rồi bấm **Quản trị** ở góc phải để tạo, khoá, đổi vai trò, đặt lại mật khẩu hoặc xoá tài khoản. Cũng có thể dùng lệnh trong `backend/`:
+Không có tự đăng ký. Quản trị viên đăng nhập rồi bấm **Quản trị** trên thanh xanh đầu trang để tạo, khoá, đổi vai trò, đặt lại mật khẩu hoặc xoá tài khoản. Cũng có thể dùng lệnh trong `backend/`:
 
 ```bash
 uv run python -m app.cli create-user bacsi --name "BS. Demo"   # tạo tài khoản thường
@@ -162,10 +166,12 @@ uv run python -c "import sqlite3; [print(r) for r in sqlite3.connect('data/app.d
 
 ## Kiểm thử
 
+Chạy từ thư mục gốc của dự án:
+
 ```bash
-cd backend && uv run pytest                 # dữ liệu, đăng nhập, API, quản trị
-cd frontend && npm test                     # phép tính của dòng thời gian, sắp xếp, lọc
-cd frontend && npx playwright install chromium && npm run build && npm run test:e2e   # thao tác như người dùng thật
+(cd backend && uv run pytest)               # dữ liệu, đăng nhập, API, quản trị
+(cd frontend && npm test)                   # phép tính của dòng thời gian, sắp xếp, lọc
+(cd frontend && npx playwright install chromium && npm run build && npm run test:e2e)   # thao tác như người dùng thật
 ```
 
 ## Cấu trúc
