@@ -80,8 +80,8 @@ export default function AdminPage() {
           <input name="display_name" required maxLength={100} autoComplete="off" />
         </label>
         <label className="filter">
-          <span>Mật khẩu (ít nhất 8 ký tự)</span>
-          <input name="password" type="password" required minLength={8} autoComplete="new-password" />
+          <span>Mật khẩu (ít nhất 6 ký tự)</span>
+          <input name="password" type="password" required minLength={6} autoComplete="new-password" />
         </label>
         <label className="filter">
           <span>Vai trò</span>
@@ -173,8 +173,8 @@ export default function AdminPage() {
               <>
                 <h2>Đặt lại mật khẩu cho {dialog.account.username}</h2>
                 <label className="filter">
-                  <span>Mật khẩu mới (ít nhất 8 ký tự)</span>
-                  <input name="password" type="password" required minLength={8} autoComplete="new-password" autoFocus />
+                  <span>Mật khẩu mới (ít nhất 6 ký tự)</span>
+                  <input name="password" type="password" required minLength={6} autoComplete="new-password" autoFocus />
                 </label>
                 <p className="note">
                   Tài khoản này sẽ bị đăng xuất khỏi mọi nơi{dialog.account.id === user.id && ', kể cả phiên bạn đang dùng'}.

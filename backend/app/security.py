@@ -13,7 +13,7 @@ from fastapi import Cookie, Depends, HTTPException, status
 from app.config import SESSION_COOKIE, SESSION_LIFETIME
 from app.db import get_db
 
-MIN_PASSWORD_LENGTH = 8
+MIN_PASSWORD_LENGTH = 6
 
 _hasher = PasswordHasher()
 # Dùng khi tên đăng nhập không tồn tại, để thời gian trả lời không tiết lộ tài khoản nào có thật.

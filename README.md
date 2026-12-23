@@ -51,6 +51,26 @@ uv run python -m app.cli create-user bacsi --name "BS. Demo"   # tạo tài kho�
 uv run python -m app.cli reset-password admin                  # quên mật khẩu quản trị
 ```
 
+Mật khẩu cần ít nhất 6 ký tự.
+
+### Cho người khác xem thử qua mạng
+
+Dùng [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/): miễn phí, không cần tài khoản, app vẫn chạy trên máy bạn.
+
+```bash
+# Cài một lần (Linux x86-64)
+mkdir -p ~/.local/bin
+curl -L -o ~/.local/bin/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+chmod +x ~/.local/bin/cloudflared
+
+# Khi app đang chạy ở cổng 8000, mở thêm một terminal
+~/.local/bin/cloudflared tunnel --url http://localhost:8000
+```
+
+Lệnh in ra một địa chỉ `https://….trycloudflare.com` để gửi cho người xem. Bấm `Ctrl+C` là địa chỉ ngừng hoạt động; lần sau sẽ là địa chỉ khác.
+
+Ai có địa chỉ cũng thấy trang đăng nhập, nên hãy đặt mật khẩu khó đoán cho mọi tài khoản trước khi mở, và đưa người xem một tài khoản thường, không đưa tài khoản quản trị.
+
 ### Biến môi trường (không bắt buộc)
 
 | Biến | Ý nghĩa | Mặc định |

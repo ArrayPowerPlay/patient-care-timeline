@@ -130,7 +130,7 @@ def test_admin_manages_accounts(login, client):
     url = f"/api/admin/users/{created.json()['id']}"
     assert admin.post("/api/admin/users", json={**NEW_USER, "username": "MAI"}).status_code == 409
     assert (
-        admin.post("/api/admin/users", json={**NEW_USER, "username": "x2x", "password": "ngan"}).status_code
+        admin.post("/api/admin/users", json={**NEW_USER, "username": "x2x", "password": "12345"}).status_code
         == 422
     )
 
@@ -139,11 +139,9 @@ def test_admin_manages_accounts(login, client):
     admin.patch(url, json={"is_active": False})
     assert client.get("/api/patients").status_code == 401, "khoá thì phiên đang mở mất hiệu lực ngay"
     assert client.post("/api/auth/login", json=credentials).status_code == 403
-    admin.patch(url, json={"is_active": True, "password": "mat-khau-khac"})
+    assert admin.patch(url, json={"is_active": True, "password": "123456"}).status_code == 200
     assert client.post("/api/auth/login", json=credentials).status_code == 401
-    assert (
-        client.post("/api/auth/login", json={**credentials, "password": "mat-khau-khac"}).status_code == 200
-    )
+    assert client.post("/api/auth/login", json={**credentials, "password": "123456"}).status_code == 200
     assert admin.delete(url).status_code == 204
     assert client.get("/api/auth/me").status_code == 401
 
