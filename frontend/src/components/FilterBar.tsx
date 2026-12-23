@@ -12,6 +12,8 @@ interface Props {
   onSave: () => void
   onReset: () => void
   message: string
+  /** Thông báo đang hiện là lỗi, cần tô đỏ. */
+  failed: boolean
 }
 
 /** Một ô chọn có lựa chọn "Tất cả". */
@@ -33,7 +35,7 @@ function Select({ label, options, value, onChange }: { label: string; options: O
 }
 
 /** Các ô lọc; chọn khu vực hoặc nhóm thì danh sách con thu hẹp theo và bỏ lựa chọn không còn hợp lệ. */
-export default function FilterBar({ meta, filters, onChange, onSave, onReset, message }: Props) {
+export default function FilterBar({ meta, filters, onChange, onSave, onReset, message, failed }: Props) {
   const { t } = useI18n()
   const teams = meta.teams.filter((team) => filters.area_id === null || team.parent_id === filters.area_id)
   const teamIds = new Set(teams.map((team) => team.id))
@@ -83,7 +85,7 @@ export default function FilterBar({ meta, filters, onChange, onSave, onReset, me
             {t('Đặt lại')}
           </button>
         </div>
-        <span role="status">{message}</span>
+        <span role="status" className={failed ? 'error' : undefined}>{message}</span>
       </div>
     </section>
   )

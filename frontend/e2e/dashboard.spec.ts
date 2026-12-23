@@ -247,7 +247,12 @@ test('nút EN/VI dịch hết mọi trang, được nhớ, và giữ nguyên ph�
 
 test('trang quản trị tiếng Anh không còn chữ tiếng Việt', async ({ page }) => {
   await openDashboard(page, 'quan-tri')
+  // Thông báo đang hiện cũng phải đổi theo ngôn ngữ, kể cả tên tài khoản trong đó.
+  await page.getByRole('button', { name: 'Lưu làm mặc định' }).click()
+  await expect(page.getByText('Đã lưu bộ lọc cho tài khoản Quản trị viên')).toBeVisible()
   await page.getByRole('button', { name: 'EN', exact: true }).click()
+  await expect(page.getByText('Filters saved for Administrator')).toBeVisible()
+  await expect(page.getByText('Filters saved for Administrator')).toBeHidden({ timeout: 8000 })
   await expect(page.locator('.account-user')).toHaveText('Administrator')
   await page.getByRole('link', { name: 'Admin' }).click()
   await expect(page.locator('.admin table')).toBeVisible()

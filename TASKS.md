@@ -60,3 +60,4 @@ Người dùng đã xác nhận cả ba điểm:
 - [x] Sửa góc tài khoản, bỏ nhãn "Dữ liệu giả lập" ở đầu trang, nhập lại mật khẩu khi tạo tài khoản.
 - [x] Tăng lên 500 bệnh nhân.
 - [x] Nút EN/VI đổi ngôn ngữ giao diện và nội dung hồ sơ.
+- [x] Làm lại giao diện: thanh đầu trang xanh, đỏ chỉ dành cho ý nghĩa lâm sàng, hai tầng thành khung trắng.

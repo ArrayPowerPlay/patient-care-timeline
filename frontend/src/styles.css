@@ -369,13 +369,28 @@ a {
   gap: 6px;
 }
 
+/* Thông báo nổi có nền riêng, để không lẫn với dòng gợi ý nằm bên dưới. */
 .filter-actions span {
   position: absolute;
-  top: calc(100% + 3px);
+  z-index: 10;
+  top: calc(100% + 6px);
   right: 0;
+  padding: 6px 12px;
+  border: 1px solid currentcolor;
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 20%);
   white-space: nowrap;
   color: var(--green);
   font-size: 13px;
+}
+
+.filter-actions span.error {
+  color: var(--red);
+}
+
+.filter-actions span:empty {
+  display: none;
 }
 
 /* ---------- Bố cục dashboard ---------- */
@@ -955,7 +970,13 @@ footer {
     display: none !important;
   }
 
+  /* In trên giấy trắng, không kèm nền xanh nhạt của màn hình. */
+  :root {
+    background: #fff;
+  }
+
   .event-page {
+    min-height: 0;
     padding: 0;
   }
 

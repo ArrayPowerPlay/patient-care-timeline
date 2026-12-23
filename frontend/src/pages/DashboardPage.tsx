@@ -10,7 +10,7 @@ import Overview, { CLICK_DAYS } from '../components/Overview'
 import PatientTier, { type Columns } from '../components/PatientTier'
 import Segmented from '../components/Segmented'
 import type { DayTarget } from '../components/TimelineRow'
-import { useI18n, type Params, type UiKey } from '../i18n'
+import { useI18n, type UiKey } from '../i18n'
 import { DEFAULT_FILTERS, filterPatients, sortRows, splitTiers } from '../lib/patients'
 import { DAY, dayOf, formatDate, formatDayMonth, monthsBefore, parseTime, placeView, type View } from '../lib/time'
 
@@ -18,7 +18,7 @@ const POPUP_DELAY = 180
 const MAX_ADMISSIONS = 99
 
 /** Câu thông báo chưa dịch, để đổi ngôn ngữ thì thông báo đang hiện cũng đổi theo. */
-type Message = [text: UiKey, params?: Params]
+type Message = { text: UiKey; name?: string; error?: string }
 
 interface Data {
   meta: Meta
@@ -112,7 +112,7 @@ function Dashboard({ meta, patients, settings }: Data) {
   const save = (patch: Partial<Settings>, success: Message | null) =>
     api.saveSettings(patch).then(
       () => setMessage(success),
-      (e) => setMessage(['Chưa lưu được: {error}', { error: tData(errorMessage(e)) }]),
+      (e) => setMessage({ text: 'Chưa lưu được: {error}', error: errorMessage(e) }),
     )
 
   /** Đổi bộ lọc và xoá thông báo cũ. */
@@ -135,6 +135,13 @@ function Dashboard({ meta, patients, settings }: Data) {
     setSelected(id)
   }, [])
   const closePanel = useCallback(() => setSelected(null), [])
+
+  // Báo thành công thì tự ẩn sau vài giây; báo lỗi giữ lại để người dùng kịp đọc.
+  useEffect(() => {
+    if (!message || message.error) return
+    const timer = setTimeout(() => setMessage(null), 5000)
+    return () => clearTimeout(timer)
+  }, [message])
 
   useEffect(() => {
     if (!popup) return
@@ -178,12 +185,13 @@ function Dashboard({ meta, patients, settings }: Data) {
         <FilterBar
           meta={meta}
           filters={filters}
-          message={message ? t(...message) : ''}
+          failed={Boolean(message?.error)}
+          message={message ? t(message.text, { name: tStaff(message.name ?? ''), error: tData(message.error ?? '') }) : ''}
           onChange={changeFilters}
-          onSave={() => save({ filters }, ['Đã lưu bộ lọc cho tài khoản {name}', { name: tStaff(user.display_name) }])}
+          onSave={() => save({ filters }, { text: 'Đã lưu bộ lọc cho tài khoản {name}', name: user.display_name })}
           onReset={() => {
             setFilters(DEFAULT_FILTERS)
-            setMessage(['Đã đưa bộ lọc về ban đầu'])
+            setMessage({ text: 'Đã đưa bộ lọc về ban đầu' })
           }}
         />
         <div ref={containerRef} className="content">
